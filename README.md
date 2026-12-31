@@ -1,0 +1,15 @@
+# Game Day Hub
+
+An editable single-page NBA and NHL scoreboard snapshot. Open `index.html` in a browser to run it. The source contains the HTML, CSS, JavaScript and snapshot data; no build step is required.
+
+## Working with your AI
+
+Connect this private repository to your coding AI, or clone/download the repository and open the files in your AI workspace. Ask it to inspect the existing source, implement requested changes, and preserve features and mobile layout. Test changes locally, then commit to a branch and open a pull request so both collaborators can review and merge. Pull the latest main branch before starting new work.
+
+## Data
+
+The included scores and related game details are a static snapshot, not a live feed. If you add live data, use an authorized provider and clearly label update times, stale data and errors. Never commit API keys or passwords.
+
+## Suggested AI prompt
+
+Read the repository before editing. Keep the existing working design and functionality unless I explicitly request a change. Make small, testable edits, verify mobile and desktop layouts, and summarize changed files and limitations. Do not commit secrets. Work on a new branch and submit a pull request for review.
