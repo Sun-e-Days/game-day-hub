@@ -183,6 +183,16 @@ body[data-concept=c] .only-a,body[data-concept=c] .only-b{display:none}
 .hint{color:var(--mut);font-size:13px;margin:-4px 0 10px}
 .tour-target{outline:2px solid var(--gold);outline-offset:3px;box-shadow:0 0 0 6px #f5c54233;border-radius:16px;position:relative;z-index:3}
 .layout-note{color:var(--mut);font-size:13px;margin:8px 0 0}
+.best{border:1px solid #f5c54266;background:#121722;border-radius:20px;padding:14px;margin:0 0 14px}
+.best h2{font:400 1.45rem/1 Bebas Neue,sans-serif;letter-spacing:.04em;margin:0}
+.best p{margin:8px 0 0}
+.best-list{display:grid;gap:8px;margin-top:10px}
+.best-list button{width:100%;text-align:left;border:1px solid var(--line);background:#ffffff08;border-radius:16px;padding:12px;min-height:44px}
+.best-list button.top{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 22px #f5c54233}
+.best-list .why{display:block;margin-top:6px;color:var(--mut);font-size:13px;line-height:1.4}
+.tag{display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;font:700 11px/1 Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#f5c54222;color:var(--gold)}
+.leg.bestleg,.stamp.bestleg,.node.bestleg{border-color:#f5c542aa}
+.node .tag{margin-top:4px}
 @media (max-width:520px){
   .keys dl{grid-template-columns:1fr}
   .guide,.now,.keys{padding:12px}
@@ -235,6 +245,12 @@ body[data-concept=c] .only-a,body[data-concept=c] .only-b{display:none}
       <button class="ghost" id="guideNext" type="button">Next</button>
       <button class="ghost" id="guideSkip" type="button">Skip walkthrough</button>
     </div>
+  </section>
+  <section class="best" id="bestLegs">
+    <div class="kicker">Snapshot tracking · not a live feed · not betting advice</div>
+    <h2>Best legs to build from</h2>
+    <p id="bestNote">This snapshot has no sportsbook odds, so these legs are ranked from the stats on the board. Sample ticket prices are not used.</p>
+    <div class="best-list" id="bestList"></div>
   </section>
   <section class="now" id="now">
     <div class="kicker" id="nowKicker">Before the game</div>
@@ -344,12 +360,12 @@ const GAMES = {
   "SASMEM":{label:"Spurs at Grizzlies",away:"SAS",home:"MEM",score:"106-81",status:"Live",sport:"NBA",note:"San Antonio: Wembanyama was questionable (ankles); reported back for this game."},
   "MILOKC":{label:"Bucks at Thunder",away:"MIL",home:"OKC",score:"93-103",status:"Live",sport:"NBA",note:"No late NBA news captured for these clubs."},
   "MIADAL":{label:"Heat at Mavericks",away:"MIA",home:"DAL",score:"77-92",status:"Live",sport:"NBA",note:"No late news captured. Check the official report."},
-  "HOULAL":{label:"Rockets at Lakers",away:"HOU",home:"LAL",score:"—",status:"8:30 PM",sport:"NBA",note:"Lakers: Dončić cleared to play. LeBron James was listed questionable."},
-  "BOSCHI":{label:"Celtics at Bulls",away:"BOS",home:"CHI",score:"—",status:"Wed 6:00 PM",sport:"NBA",note:"Bulls: Claxton was questionable (foot) on Tuesday’s slate."},
+  "HOULAL":{label:"Rockets at Lakers",away:"HOU",home:"LAL",score:"—",status:"8:30 PM",sport:"NBA",note:"Lakers: Dončić cleared to play. LeBron James was listed questionable.",homeWin:49.5},
+  "BOSCHI":{label:"Celtics at Bulls",away:"BOS",home:"CHI",score:"—",status:"Wed 6:00 PM",sport:"NBA",note:"Bulls: Claxton was questionable (foot) on Tuesday’s slate.",homeWin:16.2},
   "LACIND":{label:"Clippers at Pacers",away:"LAC",home:"IND",score:"118-120",status:"Final",sport:"NBA",note:"Pacers: Haliburton out. Siakam was questionable (personal)."},
   "ORLCHA":{label:"Magic at Hornets",away:"ORL",home:"CHA",score:"79-102",status:"Final",sport:"NBA",note:"Magic: Banchero and Franz Wagner out."},
   "CARPIT":{label:"Hurricanes at Penguins",away:"CAR",home:"PIT",score:"7-4",status:"Final",sport:"NHL",note:"NHL scratches aren’t in this snapshot."},
-  "EDMBOS":{label:"Oilers at Bruins",away:"EDM",home:"BOS",score:"—",status:"Wed 5:30 PM",sport:"NHL",note:"NHL scratches aren’t included. Check lineup news."}
+  "EDMBOS":{label:"Oilers at Bruins",away:"EDM",home:"BOS",score:"—",status:"Wed 5:30 PM",sport:"NHL",note:"NHL scratches aren’t included. Check lineup news.",homeWin:45.8}
 };
 
 const TICKETS = [
@@ -514,7 +530,7 @@ function renderTickets(el){
     return `<button class="ticket ${t.id===state.ticket?"on":""}" data-ticket="${t.id}">
       <div class="row"><b>${t.name}</b>${statusPill(tone)}</div>
       ${ticketMarks(t)}
-      <div class="row" style="margin-top:6px"><span class="kicker">${h.hit}/${h.total} legs hit · ${h.live} live</span><span class="money">${t.odds}</span></div>
+      <div class="row" style="margin-top:6px"><span class="kicker">${h.hit}/${h.total} legs hit · ${h.live} live</span><span class="money">Sample ${t.odds}</span></div>
       <div class="bar"><i style="width:${(h.hit/h.total)*100}%"></i></div>
     </button>`;
   }).join("");
@@ -523,9 +539,9 @@ function renderTickets(el){
 function renderLegs(el){
   el.innerHTML = legs().map(l=>{
     const g=gameOf(l), p=pct(l);
-    return `<button class="leg ${l.id===state.leg?"on":""} ${l.status==="live"&&state.motion?"pulse":""}" data-leg="${l.id}">
+    return `<button class="leg ${l.id===state.leg?"on":""} ${isBest(l)?"bestleg":""} ${l.status==="live"&&state.motion?"pulse":""}" data-leg="${l.id}">
       <div class="row">${ring(p,l.status)}<div style="flex:1">
-        <div class="row"><b>${l.line}</b>${statusPill(l.status)}</div>
+        <div class="row"><b>${l.line}</b><span>${isBest(l)?`<span class="tag">Best leg</span> `:""}${statusPill(l.status)}</span></div>
         ${matchupHTML(g, l.side)}
         <div class="kicker">${g.label} · ${g.status} · ${g.score}</div>
         <div class="bar"><i style="width:${p*100}%"></i></div>
@@ -555,9 +571,9 @@ function renderB(){
     <h2 style="font:400 2.2rem/1 Bebas Neue,sans-serif;margin:8px 0">${t.name}</h2>
     ${ticketMarks(t)}
     <div class="foil"></div>
-    <div class="row"><span>${t.legs.length}-leg parlay</span><span class="money">${t.odds}</span></div>
-    ${t.legs.map(l=>`<button class="stamp ${l.status} ${l.id===state.leg?"on":""}" data-leg="${l.id}">
-      ${ring(pct(l), l.status)}<div style="flex:1"><div class="row"><b>${l.line}</b>${statusPill(l.status)}</div>${matchupHTML(gameOf(l), l.side)}<div class="kicker">${l.need} · ${gameOf(l).label}</div></div>
+    <div class="row"><span>${t.legs.length}-leg parlay</span><span class="money">Sample ${t.odds}</span></div>
+    ${t.legs.map(l=>`<button class="stamp ${l.status} ${l.id===state.leg?"on":""} ${isBest(l)?"bestleg":""}" data-leg="${l.id}">
+      ${ring(pct(l), l.status)}<div style="flex:1"><div class="row"><b>${l.line}</b><span>${isBest(l)?`<span class="tag">Best leg</span> `:""}${statusPill(l.status)}</span></div>${matchupHTML(gameOf(l), l.side)}<div class="kicker">${l.need} · ${gameOf(l).label}</div></div>
     </button>`).join("")}
   `;
   $("backB").innerHTML = `
@@ -595,11 +611,11 @@ function renderC(){
   arena.querySelectorAll(".node").forEach(n=>n.remove());
   const nodes = legs().map(l=>{
     const n=document.createElement("button");
-    n.className = `node ${l.id===state.leg?"on":""}`;
+    n.className = `node ${l.id===state.leg?"on":""} ${isBest(l)?"bestleg":""}`;
     n.style.width = nodeW+"px";
     n.style.left = "0px"; n.style.top = "0px";
     n.dataset.leg=l.id;
-    n.innerHTML = `${matchupHTML(gameOf(l), l.side, true)}<b>${gameOf(l).away} at ${gameOf(l).home}</b><small>${l.line}</small><small>${l.status} · ${l.need}</small>`;
+    n.innerHTML = `${matchupHTML(gameOf(l), l.side, true)}<b>${gameOf(l).away} at ${gameOf(l).home}</b><small>${l.line}</small><small>${l.status} · ${l.need}</small>${isBest(l)?`<span class="tag">Best leg</span>`:""}`;
     n.onclick = ev => { ev.stopPropagation(); state.leg=l.id; state.zoom=l.id; draw(); };
     arena.appendChild(n);
     return n;
@@ -661,14 +677,163 @@ const TOUR = {
     {title:"Open a leg", body:"Tap a leg. The ring is progress. The gold line is what still has to happen before that leg can hit.", target:"legs"},
     {title:"Read the numbers", body:"Current is where the stat sits now. The game score is the matchup. A dash means that game has not tipped.", target:"numbers"},
     {title:"Check before tip", body:"Read the injury note, the team record, and any other legs from the same game. Those legs move together.", target:"checks"},
+    {title:"See the highlighted legs", body:"Best legs to build from sits above the board. It ranks open legs from the snapshot stats and marks them Best leg. There are no sportsbook odds in this snapshot, so the rank is not a price.", target:"best"},
     {title:"You are set", body:"When the games start, switch to During the game. The board will show what changed, what still needs to hit, and what to watch next.", target:"phase"}
   ],
   during: [
     {title:"See what changed", body:"During the game, watch the live legs. On this sample board, Demo ticks moves those numbers so you can see an update.", target:"clock"},
     {title:"See what still needs to hit", body:"Open legs that are not cashed yet. The gold need is the remaining job, such as Needs 8 or Protect a 10-point lead.", target:"legs"},
-    {title:"Know what to watch next", body:"Start with the live leg furthest from its line, then recheck that game’s injury note and any correlated legs.", target:"watch"}
+    {title:"Know what to watch next", body:"Start with the live leg furthest from its line, then recheck that game’s injury note and any correlated legs. Highlighted Best leg marks stay on the board while those legs are still open.", target:"watch"}
   ]
 };
+
+function recParts(rec){
+  const p = String(rec||"").split("-").map(Number);
+  return {w:p[0]||0, l:p[1]||0, o:p[2]||0, gp:(p[0]||0)+(p[1]||0)+(p[2]||0)};
+}
+function winPct(rec){
+  const p = recParts(rec);
+  return p.gp ? (p.w + p.o*0.5) / p.gp : null;
+}
+function seasonNumber(avg){
+  const m = String(avg||"").match(/(\d+(?:\.\d+)?)/);
+  return m ? Number(m[1]) : null;
+}
+function scorePair(score){
+  if(!score || score==="—") return null;
+  const p = score.split("-").map(Number);
+  return p.length===2 && p.every(n=>Number.isFinite(n)) ? p : null;
+}
+function pickScore(game, side){
+  const pair = scorePair(game.score);
+  if(!pair) return null;
+  return side===game.away ? {own:pair[0], opp:pair[1]} : {own:pair[1], opp:pair[0]};
+}
+function snapshotWin(game, side){
+  if(typeof game.homeWin!=="number") return null;
+  return side===game.home ? game.homeWin : +(100-game.homeWin).toFixed(1);
+}
+function allLegs(){
+  return TICKETS.flatMap(t => t.legs.map(l => ({ticket:t, leg:l})));
+}
+function rankLeg(l){
+  const g = gameOf(l);
+  const team = teamOf(g, l.side) || {};
+  const oppCode = l.side===g.away ? g.home : g.away;
+  const opp = teamOf(g, oppCode) || {};
+  const reasons = [];
+  let score = 0;
+  const settled = l.status==="hit" || l.status==="miss";
+  if(settled) return {score:-1, reasons:["Already settled in the snapshot, so it is not a leg to build."], open:false};
+
+  const pickWin = snapshotWin(g, l.side);
+  if(pickWin!=null && (l.kind==="Moneyline" || l.kind==="Spread")){
+    score += pickWin;
+    reasons.push(`Snapshot win chance for ${team.name} is ${pickWin}%. That is a snapshot percentage, not a sportsbook price.`);
+  }
+
+  const teamPct = winPct(team.rec), oppPct = winPct(opp.rec);
+  if(teamPct!=null && oppPct!=null){
+    score += (teamPct-oppPct)*40;
+    reasons.push(`${team.name} are ${team.rec}; ${opp.name} are ${opp.rec}.`);
+  }else if(team.pts!=null && opp.pts!=null){
+    score += (team.pts-opp.pts);
+    reasons.push(`${team.name} have ${team.pts} points and ${opp.name} have ${opp.pts}.`);
+  }
+
+  const atHome = l.side===g.home;
+  const split = atHome ? team.home : team.road;
+  const splitPct = winPct(split);
+  if(splitPct!=null){
+    score += splitPct*18;
+    reasons.push(`${atHome?"Home":"Road"} record is ${split}.`);
+  }
+  const last = winPct(team.l10);
+  if(last!=null){
+    score += last*16;
+    reasons.push(`Last 10 is ${team.l10}.`);
+  }
+  if(team.pf!=null && opp.pa!=null){
+    score += (team.pf - opp.pa);
+    reasons.push(`Pace: ${team.name} score ${team.pf} and ${opp.name} allow ${opp.pa}.`);
+  }
+  if(l.kind==="Game total" && team.pf!=null && opp.pf!=null){
+    const pace = team.pf + opp.pf;
+    const line = seasonNumber(l.line);
+    if(line!=null){
+      score += (pace-line);
+      reasons.push(`Both teams average ${pace.toFixed(1)} points combined, against a ${l.line} line.`);
+    }
+  }
+
+  const mark = seasonNumber(l.avg);
+  const lineNo = seasonNumber(l.line);
+  const perGame = /PPG|per game/i.test(l.avg||"");
+  if(l.kind && l.kind.startsWith("Player") && perGame && mark!=null && lineNo!=null){
+    const cushion = mark-lineNo;
+    score += cushion*3;
+    reasons.push(`Season mark ${l.avg} sits ${cushion>=0?"above":"below"} the ${lineNo} line.`);
+  } else if(l.kind && l.kind.startsWith("Player") && l.avg){
+    reasons.push(`Season mark is ${l.avg}. That total is not a per-game rate, so it is not compared directly with the ${l.line} line.`);
+  }
+
+  const scored = pickScore(g, l.side);
+  if(scored){
+    const margin = scored.own-scored.opp;
+    score += margin;
+    reasons.push(`Snapshot score is ${g.score}, a ${margin>=0?"lead":"deficit"} of ${Math.abs(margin)}.`);
+  }
+  if(l.target && l.status==="live"){
+    const current = l.current||0;
+    const left = Math.max(0, l.target-current);
+    score += Math.max(0, 20-left);
+    reasons.push(`Current number is ${current} ${l.unit||""}, with ${left} still needed.`);
+  } else if(l.target && l.status==="pending"){
+    reasons.push(`The game has not started, so the current number is still ${l.current||0}.`);
+  }
+
+  const note = g.note || "";
+  if(/reported back|cleared to play/i.test(note)) {
+    score += 6;
+    reasons.push(note);
+  } else if(/questionable/i.test(note)) {
+    score -= 4;
+    reasons.push(note);
+  } else if(/out/i.test(note) && l.side!==g.away && l.side!==g.home) {
+    reasons.push(note);
+  } else if(/out/i.test(note)) {
+    const oppName = opp.name || "";
+    if(note.includes(oppName) || /Magic:|Pacers:|Bulls:/.test(note)){
+      score += 8;
+      reasons.push(`Injury note helps this side: ${note}`);
+    } else {
+      reasons.push(note);
+    }
+  } else if(note) {
+    reasons.push(note);
+  }
+
+  return {score, reasons: reasons.slice(0,4), open:true};
+}
+function rankedOpenLegs(){
+  return allLegs()
+    .map(item => ({...item, rank: rankLeg(item.leg)}))
+    .filter(item => item.rank.open)
+    .sort((a,b) => b.rank.score - a.rank.score);
+}
+function bestLegs(){ return rankedOpenLegs().slice(0,5); }
+function isBest(l){ return bestLegs().some(item => item.leg.id===l.id); }
+function renderBest(){
+  const rows = bestLegs();
+  $("bestList").innerHTML = rows.map((item, i) => {
+    const g = gameOf(item.leg);
+    return `<button type="button" class="${i===0?"top":""}" data-best-ticket="${item.ticket.id}" data-best-leg="${item.leg.id}">
+      <div class="row"><b>${i+1}. ${item.leg.line}</b><span class="tag">Best leg</span></div>
+      ${matchupHTML(g, item.leg.side)}
+      <span class="why">${item.ticket.name}. ${item.rank.reasons.join(" ")}</span>
+    </button>`;
+  }).join("");
+}
 
 function openLegs(){
   return legs().filter(l => l.status==="live" || l.status==="pending");
@@ -681,9 +846,9 @@ function watchLeg(){
 function tourSteps(){ return TOUR[state.phase]; }
 function tourTarget(kind){
   const map = {
-    a: {tickets:"#ticketListA", legs:"#legListA", numbers:"#legListA .leg.on", checks:"#intelA", phase:"#phase", clock:"#now", watch:"#intelA"},
-    b: {tickets:"#deckB", legs:"#faceB", numbers:"#faceB .stamp.on", checks:"#intelB", phase:"#phase", clock:"#now", watch:"#intelB"},
-    c: {tickets:"#ticketListC", legs:"#arenaC", numbers:"#legListC .leg.on", checks:"#intelC", phase:"#phase", clock:"#now", watch:"#intelC"}
+    a: {tickets:"#ticketListA", legs:"#legListA", numbers:"#legListA .leg.on", checks:"#intelA", phase:"#phase", clock:"#now", watch:"#intelA", best:"#bestLegs"},
+    b: {tickets:"#deckB", legs:"#faceB", numbers:"#faceB .stamp.on", checks:"#intelB", phase:"#phase", clock:"#now", watch:"#intelB", best:"#bestLegs"},
+    c: {tickets:"#ticketListC", legs:"#arenaC", numbers:"#legListC .leg.on", checks:"#intelC", phase:"#phase", clock:"#now", watch:"#intelC", best:"#bestLegs"}
   };
   return document.querySelector(map[state.concept][kind]);
 }
@@ -742,6 +907,7 @@ function draw(){
   $("motion").setAttribute("aria-pressed", state.motion);
   $("motion").textContent = state.motion ? "Effects on" : "Effects off";
   $("clock").textContent = state.sim ? "Demo clock running on snapshot" : "Frozen snapshot";
+  renderBest();
   if(state.concept==="a") renderA();
   if(state.concept==="b") renderB();
   if(state.concept==="c") renderC();
@@ -751,6 +917,8 @@ function draw(){
 document.addEventListener("click", e=>{
   const c=e.target.closest("#concepts [data-concept]");
   if(c){ state.concept=c.dataset.concept; state.zoom=null; draw(); return; }
+  const best=e.target.closest("[data-best-leg]");
+  if(best){ state.ticket=best.dataset.bestTicket; state.leg=best.dataset.bestLeg; state.flipped=false; state.zoom=null; draw(); return; }
   const t=e.target.closest("[data-ticket]");
   if(t){ state.ticket=t.dataset.ticket; state.leg=ticket().legs[0].id; state.flipped=false; state.zoom=null; draw(); return; }
   const l=e.target.closest("[data-leg]");
