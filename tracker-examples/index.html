@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Game Day Hub · Tracker concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05060a;--ink:#f4f1e8;--mut:#9aa3b5;--line:#ffffff18;
+  --gold:#f5c542;--live:#3dff9a;--ice:#5ce1ff;--hot:#ff3b6b;--card:#10131c;
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif}
+body{overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--ice)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:0}
+.scan{position:fixed;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(180deg,#0000 0 2px,#00000022 3px);mix-blend-mode:multiply;opacity:.35}
+.wrap{position:relative;z-index:2;padding:calc(14px + var(--safe-t)) 14px calc(22px + var(--safe-b));max-width:1280px;margin:auto}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.brand h1{font:400 2.6rem/0.9 Bebas Neue,sans-serif;letter-spacing:.04em;margin:0}
+.brand p{margin:6px 0 0;color:var(--mut);max-width:46ch}
+.banner{display:inline-flex;gap:8px;align-items:center;border:1px solid #f5c54255;background:#f5c54214;color:var(--gold);padding:6px 10px;border-radius:999px;font:600 12px/1 Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.switch{display:flex;gap:8px;flex-wrap:wrap}
+.switch button,.ghost,.chip{border:1px solid var(--line);background:#ffffff08;border-radius:999px;padding:10px 14px;min-height:44px}
+.switch button[aria-pressed=true]{background:var(--gold);color:#140e02;border-color:var(--gold);font-weight:700;box-shadow:0 0 24px #f5c54255}
+.ghost[aria-pressed=true]{border-color:var(--live);color:var(--live);box-shadow:0 0 18px #3dff9a44}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chip{min-height:36px;padding:6px 12px;font-size:13px;color:var(--mut)}
+.board{display:grid;gap:12px}
+.panel{background:linear-gradient(180deg,#141824ee,#0c0f16ee);border:1px solid var(--line);border-radius:20px;padding:14px;position:relative;overflow:hidden}
+.panel h2,.panel h3{font:400 1.5rem/1 Bebas Neue,sans-serif;letter-spacing:.05em;margin:0 0 10px}
+.kicker{color:var(--mut);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.tickets{display:grid;gap:8px}
+.ticket,.leg,.node,.stamp{width:100%;text-align:left;border:1px solid var(--line);background:#ffffff08;border-radius:16px;padding:12px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.ticket:hover,.leg:hover,.node:hover,.stamp:hover{transform:translateY(-2px);border-color:#ffffff44}
+.ticket.on,.leg.on,.node.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 28px #f5c54233}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.money{font-family:"Share Tech Mono",monospace;color:var(--gold)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 8px;font:700 11px/1 Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.pill.live{background:#3dff9a22;color:var(--live)}
+.pill.hit{background:#f5c54222;color:var(--gold)}
+.pill.miss{background:#ff3b6b22;color:var(--hot)}
+.pill.pending{background:#5ce1ff22;color:var(--ice)}
+.pill.push{background:#ffffff18;color:var(--ink)}
+.bar{height:8px;border-radius:99px;background:#ffffff12;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ice),var(--live));box-shadow:0 0 12px var(--live);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.legs{display:grid;gap:8px}
+.ring{width:54px;height:54px;flex:none}
+.ring svg{width:54px;height:54px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5}
+.ring .bg{stroke:#ffffff18}
+.ring .fg{stroke:var(--live);stroke-linecap:round;filter:drop-shadow(0 0 6px var(--live))}
+.intel{display:grid;gap:8px}
+.statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:#00000033;border:1px solid var(--line);border-radius:12px;padding:10px}
+.stat b{display:block;font:400 1.4rem/1 Bebas Neue,sans-serif;letter-spacing:.04em}
+.need{font:400 2.4rem/1 Bebas Neue,sans-serif;color:var(--gold);text-shadow:0 0 18px #f5c54266}
+.flash{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.96);filter:brightness(1.8)}100%{transform:none;filter:none}}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #3dff9a00,0 0 24px #3dff9a66}}
+
+/* A war room */
+body[data-concept=a] .board{grid-template-columns:260px minmax(0,1fr) 320px}
+body[data-concept=a] .only-b,body[data-concept=a] .only-c{display:none}
+body[data-concept=a] .panel{background:
+  linear-gradient(#0b1018cc,#0b1018ee),
+  repeating-linear-gradient(90deg,#5ce1ff10 0 1px,transparent 1px 28px),
+  repeating-linear-gradient(#5ce1ff10 0 1px,transparent 1px 28px)}
+.radar{position:absolute;inset:auto -40px -40px auto;width:180px;height:180px;border-radius:50%;border:1px solid #5ce1ff33;opacity:.5}
+.radar:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#5ce1ff00 0 70%,#5ce1ff55);animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* B theater */
+body[data-concept=b] .board{grid-template-columns:1fr}
+body[data-concept=b] .only-a,body[data-concept=b] .only-c{display:none}
+.stage{perspective:1200px;min-height:520px;display:grid;place-items:center}
+.slip{width:min(440px,100%);min-height:460px;transform-style:preserve-3d;transition:transform .2s;cursor:grab}
+.slip.flip{transform:rotateY(180deg)}
+.face,.back{backface-visibility:hidden;border-radius:22px;padding:18px;border:1px solid #f5c54266;background:
+  linear-gradient(160deg,#2a2110,#12100c 40%,#1b160d);
+  box-shadow:0 30px 80px #000a, inset 0 0 40px #f5c54214}
+.back{position:absolute;inset:0;transform:rotateY(180deg);overflow:auto}
+.slipwrap{position:relative;width:min(440px,100%)}
+.stamp{display:flex;gap:10px;align-items:center;margin-top:8px;background:#00000044}
+.stamp.hit{border-color:var(--gold);box-shadow:inset 0 0 20px #f5c54222}
+.stamp.miss{border-color:var(--hot)}
+.foil{height:10px;border-radius:99px;margin:10px 0;background:linear-gradient(90deg,#f5c542,#fff3,#5ce1ff,#f5c542);background-size:200% 100%;animation:foil 2.8s linear infinite}
+@keyframes foil{to{background-position:200% 0}}
+.deck{display:flex;gap:8px;overflow:auto;padding-bottom:6px}
+.deck button{flex:none}
+.deck:after{content:none}
+.deck.more:after{content:"Swipe for more slips";align-self:center;color:var(--mut);font-size:12px;white-space:nowrap;padding-right:8px}
+
+/* C pulse */
+body[data-concept=c] .board{grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr)}
+body[data-concept=c] .only-a,body[data-concept=c] .only-b{display:none}
+.arena{position:relative;min-height:520px;border-radius:20px;overflow:hidden;background:
+  radial-gradient(circle at 50% 50%,#132033,#07090f 62%);
+  border:1px solid var(--line)}
+.core{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;display:grid;place-items:center;text-align:center;background:radial-gradient(circle,#1d2b22,#0b120e);border:2px solid var(--live);box-shadow:0 0 40px #3dff9a55, inset 0 0 30px #3dff9a22;z-index:2}
+@media (max-width:520px){.core{width:112px;height:112px;margin:-56px 0 0 -56px}.core b{font-size:1.8rem}}
+.core b{font:400 2.4rem/1 Bebas Neue,sans-serif}
+.orbit{position:absolute;border:1px dashed #ffffff22;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.node{position:absolute;width:118px;padding:8px;background:#0c1220ee;z-index:3}
+.node small{display:block;color:var(--mut)}
+.beam{position:absolute;inset:0;pointer-events:none}
+.zoom{display:none}
+.arena.zoomed .orbit,.arena.zoomed .core,.arena.zoomed .node,.arena.zoomed .beam{opacity:.15;pointer-events:none}
+.arena.zoomed .zoom{display:block;position:absolute;inset:14px;z-index:4;background:#0b1018f2;border:1px solid var(--line);border-radius:18px;padding:16px;overflow:auto}
+
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:#111826;border:1px solid var(--gold);color:var(--gold);padding:10px 14px;border-radius:999px;opacity:0;transition:.3s;z-index:9;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.help{color:var(--mut);font-size:13px;margin:10px 0 0}
+
+@media (max-width:980px){
+  body[data-concept=a] .board,body[data-concept=c] .board{grid-template-columns:1fr}
+  .brand h1{font-size:2.1rem}
+  .arena{min-height:580px}
+  .node{width:90px;font-size:12px}
+  .deck{flex-wrap:wrap;overflow:visible}
+  .deck:after{display:none}
+  .switch{width:100%}
+  .switch button{flex:1 1 140px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*:before{animation:none!important;transition:none!important}
+  .scan,.radar{display:none}
+}
+</style>
+</head>
+<body data-concept="a">
+<canvas id="fx"></canvas>
+<div class="scan" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <h1>GAME DAY TRACKER</h1>
+      <p>Three ways to turn the hub into a leg-and-parlay board. Every ticket below is sample tracking data built on the Dec 29–30 snapshot.</p>
+    </div>
+    <div>
+      <div class="banner">Snapshot · not a live feed</div>
+      <div class="switch" style="margin-top:10px" id="concepts">
+        <button type="button" data-concept="a" aria-pressed="true">A · War Room</button>
+        <button type="button" data-concept="b" aria-pressed="false">B · Slip Theater</button>
+        <button type="button" data-concept="c" aria-pressed="false">C · Arena Pulse</button>
+      </div>
+    </div>
+  </div>
+  <div class="meta">
+    <button class="ghost" id="sim" type="button" aria-pressed="true">Demo ticks on</button>
+    <button class="ghost" id="motion" type="button" aria-pressed="true">Effects on</button>
+    <a class="chip" href="../index.html">Open original hub</a>
+    <span class="chip" id="clock">Snapshot clock</span>
+  </div>
+
+  <div class="board">
+    <section class="panel only-a">
+      <div class="kicker">Tickets</div>
+      <h2>Your parlays</h2>
+      <div class="tickets" id="ticketListA"></div>
+      <div class="radar" aria-hidden="true"></div>
+    </section>
+
+    <section class="panel only-a">
+      <div class="row"><div><div class="kicker">Selected ticket</div><h2 id="ticketNameA">Legs</h2></div><div class="money" id="ticketMoneyA"></div></div>
+      <div class="legs" id="legListA"></div>
+    </section>
+
+    <section class="panel only-a">
+      <div class="kicker">Everything for this leg</div>
+      <h2 id="intelTitleA">Leg intel</h2>
+      <div class="intel" id="intelA"></div>
+    </section>
+
+    <section class="panel only-b">
+      <div class="kicker">Swipe or tap a slip</div>
+      <h2>Slip theater</h2>
+      <div class="deck" id="deckB"></div>
+      <div class="stage">
+        <div class="slipwrap">
+          <div class="slip" id="slipB">
+            <div class="face" id="faceB"></div>
+            <div class="back" id="backB"></div>
+          </div>
+        </div>
+      </div>
+      <p class="help">Tap the slip to flip it. Front shows each leg’s live need. Back shows stake and to-win. Full game notes stay under the card.</p>
+      <div class="intel" id="intelB" style="margin-top:12px"></div>
+    </section>
+
+    <section class="panel only-c">
+      <div class="kicker">Night map</div>
+      <h2 id="ticketNameC">Arena pulse</h2>
+      <div class="arena" id="arenaC">
+        <svg class="beam" id="beamC"></svg>
+        <div class="orbit" style="width:280px;height:280px"></div>
+        <div class="orbit" style="width:420px;height:420px"></div>
+        <div class="core" id="coreC"></div>
+        <div class="zoom" id="zoomC"></div>
+      </div>
+    </section>
+    <section class="panel only-c">
+      <div class="kicker">Ticket health</div>
+      <h2>Open legs</h2>
+      <div class="tickets" id="ticketListC"></div>
+      <div class="legs" id="legListC" style="margin-top:10px"></div>
+      <div class="intel" id="intelC" style="margin-top:10px"></div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const TEAMS = {
+  SAS:{name:"Spurs",color:"#c4ced4",rec:"28-6",home:"13-4",road:"15-2",l10:"8-2",pf:114.5,pa:104.6},
+  MEM:{name:"Grizzlies",color:"#5d76a9",rec:"22-12",home:"9-8",road:"13-4",l10:"6-4",pf:115.2,pa:108.5},
+  OKC:{name:"Thunder",color:"#007ac1",rec:"18-14",home:"8-5",road:"10-9",l10:"7-3",pf:113.4,pa:110.4},
+  MIL:{name:"Bucks",color:"#00471b",rec:"5-28",home:"4-13",road:"1-15",l10:"0-10",pf:108.7,pa:119.7},
+  MIA:{name:"Heat",color:"#98002e",rec:"20-12",home:"13-5",road:"7-7",l10:"6-4",pf:117.6,pa:117.6},
+  DAL:{name:"Mavericks",color:"#00538c",rec:"19-11",home:"11-5",road:"8-6",l10:"7-3",pf:114.4,pa:111.8},
+  LAL:{name:"Lakers",color:"#552583",rec:"24-8",home:"11-5",road:"13-3",l10:"7-3",pf:116.5,pa:112.4},
+  HOU:{name:"Rockets",color:"#ba0c2f",rec:"22-9",home:"14-3",road:"8-6",l10:"6-4",pf:117.7,pa:109.4},
+  BOS:{name:"Celtics",color:"#007a33",rec:"24-8",home:"14-2",road:"10-6",l10:"10-0",pf:114.2,pa:103.8},
+  CHI:{name:"Bulls",color:"#ce1141",rec:"13-19",home:"6-10",road:"7-9",l10:"5-5",pf:115.4,pa:118.5},
+  IND:{name:"Pacers",color:"#002d62",rec:"15-18",home:"7-8",road:"8-10",l10:"6-4",pf:113.7,pa:113.3},
+  LAC:{name:"Clippers",color:"#c8102e",rec:"6-26",home:"5-11",road:"1-15",l10:"1-9",pf:108.7,pa:116.2},
+  CHA:{name:"Hornets",color:"#1d1160",rec:"14-18",home:"9-9",road:"5-9",l10:"9-1",pf:105.7,pa:108.1},
+  ORL:{name:"Magic",color:"#0077c0",rec:"17-15",home:"5-9",road:"12-6",l10:"6-4",pf:108.2,pa:107.7},
+  EDM:{name:"Oilers",color:"#d14520",rec:"28-9-4",pts:60},
+  BOSNHL:{name:"Bruins",color:"#ffb81c",rec:"21-17-1",pts:43},
+  CAR:{name:"Hurricanes",color:"#cc0000",rec:"30-6-3",pts:63},
+  PIT:{name:"Penguins",color:"#cfcfcf",rec:"15-21-3",pts:33}
+};
+
+const GAMES = {
+  "SASMEM":{label:"Spurs at Grizzlies",away:"SAS",home:"MEM",score:"106-81",status:"Live",sport:"NBA",note:"San Antonio: Wembanyama was questionable (ankles); reported back for this game."},
+  "MILOKC":{label:"Bucks at Thunder",away:"MIL",home:"OKC",score:"93-103",status:"Live",sport:"NBA",note:"No late NBA news captured for these clubs."},
+  "MIADAL":{label:"Heat at Mavericks",away:"MIA",home:"DAL",score:"77-92",status:"Live",sport:"NBA",note:"No late news captured. Check the official report."},
+  "HOULAL":{label:"Rockets at Lakers",away:"HOU",home:"LAL",score:"—",status:"8:30 PM",sport:"NBA",note:"Lakers: Dončić cleared to play. LeBron James was listed questionable."},
+  "BOSCHI":{label:"Celtics at Bulls",away:"BOS",home:"CHI",score:"—",status:"Wed 6:00 PM",sport:"NBA",note:"Bulls: Claxton was questionable (foot) on Tuesday’s slate."},
+  "LACIND":{label:"Clippers at Pacers",away:"LAC",home:"IND",score:"118-120",status:"Final",sport:"NBA",note:"Pacers: Haliburton out. Siakam was questionable (personal)."},
+  "ORLCHA":{label:"Magic at Hornets",away:"ORL",home:"CHA",score:"79-102",status:"Final",sport:"NBA",note:"Magic: Banchero and Franz Wagner out."},
+  "CARPIT":{label:"Hurricanes at Penguins",away:"CAR",home:"PIT",score:"7-4",status:"Final",sport:"NHL",note:"NHL scratches aren’t in this snapshot."},
+  "EDMBOS":{label:"Oilers at Bruins",away:"EDM",home:"BOS",score:"—",status:"Wed 5:30 PM",sport:"NHL",note:"NHL scratches aren’t included. Check lineup news."}
+};
+
+const TICKETS = [
+  {
+    id:"live-nba", name:"Tuesday live heater", stake:25, toWin:186, odds:"+744",
+    legs:[
+      {id:"l1",game:"SASMEM",side:"SAS",kind:"Moneyline",line:"SAS ML",currentLabel:"SAS 106-81",progress:1,status:"hit",player:"Team",need:"Cashed at snapshot",avg:"Road 15-2",why:"Spurs already led by 25 in the live snapshot. Road form is the strongest NBA split on this slate."},
+      {id:"l2",game:"SASMEM",side:"SAS",kind:"Player points",line:"Wembanyama Over 29.5",current:22,target:30,unit:"PTS",status:"live",player:"Victor Wembanyama",need:"Needs 8",avg:"31.9 PPG · 12.7 RPG",why:"Season average sits above the line. He was questionable with ankles, then reported back. Track minutes and foul trouble."},
+      {id:"l3",game:"MILOKC",side:"OKC",kind:"Moneyline",line:"OKC ML",currentLabel:"OKC 103-93",progress:.72,status:"live",player:"Team",need:"Protect a 10-point lead",avg:"Last 10: 7-3",why:"Thunder lead at the snapshot. Bucks are 0-10 in their last 10 and 1-15 on the road."},
+      {id:"l4",game:"MILOKC",side:"OKC",kind:"Player points",line:"SGA Over 29.5",current:18,target:30,unit:"PTS",status:"live",player:"Shai Gilgeous-Alexander",need:"Needs 12",avg:"30.7 PPG",why:"Needs a late scoring burst. Same game as the OKC moneyline, so these two legs move together."}
+    ]
+  },
+  {
+    id:"dal-stack", name:"Mavs building stack", stake:20, toWin:94, odds:"+470",
+    legs:[
+      {id:"l5",game:"MIADAL",side:"DAL",kind:"Spread",line:"DAL -4.5",currentLabel:"DAL 92-77",progress:.86,status:"live",player:"Team",need:"Stay ahead by 5+",avg:"Home 11-5",why:"Mavs lead by 15 in the snapshot. The leg dies if Miami cuts it to 4 or fewer."},
+      {id:"l6",game:"MIADAL",side:"DAL",kind:"Player points",line:"Flagg Over 24.5",current:19,target:25,unit:"PTS",status:"live",player:"Cooper Flagg",need:"Needs 6",avg:"27.6 PPG",why:"Six points from the over. Watch whether Dallas keeps the starters in with a 15-point lead."},
+      {id:"l7",game:"MIADAL",side:"DAL",kind:"Game total",line:"Over 214.5",current:169,target:215,unit:"PTS",status:"live",player:"Game",need:"Needs 46 combined",avg:"Heat 117.6 / Mavs 114.4 scored per game",why:"Both clubs score a lot. A late stall is the risk if Dallas sits starters."}
+    ]
+  },
+  {
+    id:"wed-night", name:"Wednesday night four", stake:15, toWin:162, odds:"+1080",
+    legs:[
+      {id:"l8",game:"HOULAL",side:"LAL",kind:"Moneyline",line:"LAL ML",progress:0,status:"pending",player:"Team",need:"Tips 8:30 PM",avg:"Home 11-5 · Last 10: 7-3",why:"Lakers are strong at home. Dončić is cleared. James was listed questionable, so confirm availability before tip."},
+      {id:"l9",game:"HOULAL",side:"LAL",kind:"Player points",line:"Dončić Over 34.5",current:0,target:35,unit:"PTS",status:"pending",player:"Luka Dončić",need:"Needs 35",avg:"36.0 PPG",why:"Season average is just over the line. Same game as the Lakers moneyline."},
+      {id:"l10",game:"BOSCHI",side:"BOS",kind:"Moneyline",line:"BOS ML",progress:0,status:"pending",player:"Team",need:"Tips Wed 6:00 PM",avg:"Last 10: 10-0 · allows 103.8",why:"Celtics are the hottest NBA team in the snapshot and the best defense by points allowed."},
+      {id:"l11",game:"EDMBOS",side:"EDM",kind:"Player points",line:"McDavid Over 1.5 PTS",current:0,target:2,unit:"PTS",status:"pending",player:"Connor McDavid",need:"Needs 2 points",avg:"82 points · 26 G · 56 A",why:"McDavid produces points at a high season rate. Confirm he is in the lineup; scratches are not in this snapshot."}
+    ]
+  },
+  {
+    id:"early-cash", name:"Early window cash", stake:10, toWin:48, odds:"+480",
+    legs:[
+      {id:"l12",game:"LACIND",side:"IND",kind:"Moneyline",line:"IND ML",currentLabel:"IND 120-118",progress:1,status:"hit",player:"Team",need:"Final 120-118",avg:"Home win",why:"Pacers survived a two-point game. Haliburton was out, so the ticket still needed the supporting cast."},
+      {id:"l13",game:"ORLCHA",side:"CHA",kind:"Moneyline",line:"CHA ML",currentLabel:"CHA 102-79",progress:1,status:"hit",player:"Team",need:"Final 102-79",avg:"Last 10: 9-1",why:"Hornets ran away after Orlando sat Banchero and Wagner."},
+      {id:"l14",game:"CARPIT",side:"CAR",kind:"Moneyline",line:"CAR ML",currentLabel:"CAR 7-4",progress:1,status:"hit",player:"Team",need:"Final 7-4",avg:"30-6-3 · 63 PTS",why:"Best NHL record in the snapshot closed it out in Pittsburgh."}
+    ]
+  }
+];
+
+const state = {
+  concept:"a", ticket:TICKETS[0].id, leg:TICKETS[0].legs[1].id, sim:true, motion:true, flipped:false, zoom:null
+};
+
+const $ = id => document.getElementById(id);
+const ticket = () => TICKETS.find(t => t.id === state.ticket);
+const legs = () => ticket().legs;
+const leg = () => legs().find(l => l.id === state.leg) || legs()[0];
+const gameOf = l => GAMES[l.game];
+
+function pct(l){
+  if(l.status==="hit") return 1;
+  if(l.status==="miss") return 0;
+  if(typeof l.progress==="number") return Math.max(0, Math.min(1, l.progress));
+  if(l.target) return Math.max(0, Math.min(1, (l.current||0)/l.target));
+  return 0;
+}
+function currentText(l){
+  if(l.currentLabel) return l.currentLabel;
+  if(l.target) return `${l.current ?? 0} / ${l.target}`;
+  return gameOf(l).score;
+}
+function health(t){
+  const hit = t.legs.filter(l=>l.status==="hit").length;
+  const miss = t.legs.filter(l=>l.status==="miss").length;
+  const live = t.legs.filter(l=>l.status==="live").length;
+  return {hit, miss, live, total:t.legs.length, dead: miss>0, cashed: hit===t.legs.length};
+}
+function statusPill(s){ return `<span class="pill ${s}">${s}</span>`; }
+function ring(p, status){
+  const c = 2*Math.PI*20, off = c*(1-p);
+  const color = status==="miss" ? "#ff3b6b" : status==="hit" ? "#f5c542" : "#3dff9a";
+  return `<div class="ring"><svg viewBox="0 0 54 54"><circle class="bg" cx="27" cy="27" r="20"></circle><circle class="fg" cx="27" cy="27" r="20" stroke="${color}" stroke-dasharray="${c}" stroke-dashoffset="${off}"></circle></svg></div>`;
+}
+function toast(msg){
+  const el=$("toast"); el.textContent=msg; el.classList.add("show");
+  clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"), 1800);
+}
+
+function intelHTML(l){
+  const g = gameOf(l), team = TEAMS[l.side] || TEAMS[g.home];
+  const corr = legs().filter(x => x.game===l.game && x.id!==l.id).map(x => x.line);
+  const current = l.currentLabel || (l.unit ? `${l.current ?? 0} ${l.unit}` : "—");
+  return `
+    <div class="row">${statusPill(l.status)}<span class="kicker">${g.sport} · ${g.status}</span></div>
+    <div class="need">${l.need}</div>
+    <p style="margin:0;color:var(--mut)">${l.player} · ${l.line}</p>
+    <div class="statgrid">
+      <div class="stat"><span class="kicker">Current</span><b>${current}</b></div>
+      <div class="stat"><span class="kicker">Game</span><b>${g.score}</b></div>
+      <div class="stat"><span class="kicker">Season mark</span><b>${l.avg}</b></div>
+      <div class="stat"><span class="kicker">Team record</span><b>${team.rec || "—"}</b></div>
+    </div>
+    ${team.home?`<div class="statgrid">
+      <div class="stat"><span class="kicker">Home</span><b>${team.home}</b></div>
+      <div class="stat"><span class="kicker">Road</span><b>${team.road}</b></div>
+      <div class="stat"><span class="kicker">Last 10</span><b>${team.l10}</b></div>
+      <div class="stat"><span class="kicker">PF / PA</span><b>${team.pf} / ${team.pa}</b></div>
+    </div>`:`<div class="stat"><span class="kicker">Points</span><b>${team.pts ?? "—"}</b></div>`}
+    <div class="stat"><span class="kicker">Why this leg is live or pending</span><b style="font:600 15px/1.4 Barlow,sans-serif">${l.why}</b></div>
+    <div class="stat"><span class="kicker">Injury / availability</span><b style="font:600 15px/1.4 Barlow,sans-serif">${g.note}</b></div>
+    <div class="stat"><span class="kicker">Correlated legs on this ticket</span><b style="font:600 15px/1.4 Barlow,sans-serif">${corr.length?corr.join(" · "):"None. This leg stands alone on the ticket."}</b></div>
+  `;
+}
+
+function renderTickets(el){
+  el.innerHTML = TICKETS.map(t=>{
+    const h=health(t);
+    const tone = h.dead?"miss":h.cashed?"hit":h.live?"live":"pending";
+    return `<button class="ticket ${t.id===state.ticket?"on":""}" data-ticket="${t.id}">
+      <div class="row"><b>${t.name}</b>${statusPill(tone)}</div>
+      <div class="row" style="margin-top:6px"><span class="kicker">${h.hit}/${h.total} legs hit · ${h.live} live</span><span class="money">${t.odds}</span></div>
+      <div class="bar"><i style="width:${(h.hit/h.total)*100}%"></i></div>
+    </button>`;
+  }).join("");
+}
+
+function renderLegs(el){
+  el.innerHTML = legs().map(l=>{
+    const g=gameOf(l), p=pct(l);
+    return `<button class="leg ${l.id===state.leg?"on":""} ${l.status==="live"&&state.motion?"pulse":""}" data-leg="${l.id}">
+      <div class="row">${ring(p,l.status)}<div style="flex:1">
+        <div class="row"><b>${l.line}</b>${statusPill(l.status)}</div>
+        <div class="kicker">${g.label} · ${g.status} · ${g.score}</div>
+        <div class="bar"><i style="width:${p*100}%"></i></div>
+        <div class="row" style="margin-top:6px"><span>${l.need}</span><span class="money">${currentText(l)}</span></div>
+      </div></div>
+    </button>`;
+  }).join("");
+}
+
+function renderA(){
+  const t=ticket(), l=leg(), h=health(t);
+  renderTickets($("ticketListA"));
+  $("ticketNameA").textContent = t.name;
+  $("ticketMoneyA").textContent = `$${t.stake} to win $${t.toWin} · ${h.hit}/${h.total}`;
+  renderLegs($("legListA"));
+  $("intelTitleA").textContent = l.line;
+  $("intelA").innerHTML = intelHTML(l);
+}
+
+function renderB(){
+  $("deckB").innerHTML = TICKETS.map(t=>`<button class="ghost ${t.id===state.ticket?"on":""}" data-ticket="${t.id}" aria-pressed="${t.id===state.ticket}">${t.name}</button>`).join("");
+  $("deckB").classList.toggle("more", $("deckB").scrollWidth > $("deckB").clientWidth + 4);
+  const t=ticket(), h=health(t);
+  $("slipB").classList.toggle("flip", state.flipped);
+  $("faceB").innerHTML = `
+    <div class="row"><div class="kicker">Sample slip</div>${statusPill(h.dead?"miss":h.cashed?"hit":h.live?"live":"pending")}</div>
+    <h2 style="font:400 2.2rem/1 Bebas Neue,sans-serif;margin:8px 0">${t.name}</h2>
+    <div class="foil"></div>
+    <div class="row"><span>${t.legs.length}-leg parlay</span><span class="money">${t.odds}</span></div>
+    ${t.legs.map(l=>`<button class="stamp ${l.status} ${l.id===state.leg?"on":""}" data-leg="${l.id}">
+      ${ring(pct(l), l.status)}<div style="flex:1"><div class="row"><b>${l.line}</b>${statusPill(l.status)}</div><div class="kicker">${l.need} · ${gameOf(l).label}</div></div>
+    </button>`).join("")}
+  `;
+  $("backB").innerHTML = `
+    <div class="kicker">Ticket back</div>
+    <h2 style="font:400 2.2rem/1 Bebas Neue,sans-serif;margin:8px 0">Payout card</h2>
+    <div class="statgrid">
+      <div class="stat"><span class="kicker">Stake</span><b>$${t.stake}</b></div>
+      <div class="stat"><span class="kicker">To win</span><b>$${t.toWin}</b></div>
+      <div class="stat"><span class="kicker">Legs hit</span><b>${h.hit}/${h.total}</b></div>
+      <div class="stat"><span class="kicker">Still live</span><b>${h.live}</b></div>
+    </div>
+    <p class="help">Tap the slip again to flip back. Full leg intel stays under the card.</p>
+  `;
+  $("intelB").innerHTML = `<div class="kicker">Selected leg</div>${intelHTML(leg())}`;
+}
+
+function polar(i,n,r,cx,cy){
+  const a = (-Math.PI/2) + (i/n)*Math.PI*2;
+  return [cx + Math.cos(a)*r, cy + Math.sin(a)*r];
+}
+
+function renderC(){
+  const t=ticket(), h=health(t), arena=$("arenaC");
+  $("ticketNameC").textContent = t.name;
+  renderTickets($("ticketListC"));
+  renderLegs($("legListC"));
+  $("intelC").innerHTML = intelHTML(leg());
+  $("coreC").innerHTML = `<div><div class="kicker">${h.cashed?"Cashed":h.dead?"Dead":"Alive"}</div><b>${h.hit}/${h.total}</b><div class="kicker">legs hit</div></div>`;
+  const rect = arena.getBoundingClientRect();
+  const cx = rect.width/2, cy = rect.height/2;
+  const nodeW = rect.width < 520 ? 90 : 118;
+  const nodeH = 100;
+  const coreR = rect.width < 520 ? 56 : 75;
+  const maxR = Math.min(cx, cy) - Math.max(nodeW, nodeH)/2 - 18;
+  const minR = coreR + nodeH/2 + 12;
+  const radius = Math.max(minR, Math.min(maxR, Math.min(cx, cy) * 0.78));
+  arena.querySelectorAll(".node").forEach(n=>n.remove());
+  const svg = $("beamC");
+  svg.setAttribute("viewBox", `0 0 ${rect.width} ${rect.height}`);
+  svg.innerHTML = "";
+  legs().forEach((l,i)=>{
+    const [x,y] = polar(i, legs().length, radius, cx, cy);
+    const n=document.createElement("button");
+    n.className = `node ${l.id===state.leg?"on":""}`;
+    n.style.width = nodeW+"px";
+    n.style.left = (x-nodeW/2)+"px"; n.style.top=(y-nodeH/2)+"px";
+    n.dataset.leg=l.id;
+    n.innerHTML = `<b>${l.side}</b><small>${l.line}</small><small>${l.status} · ${l.need}</small>`;
+    n.onclick = ev => { ev.stopPropagation(); state.leg=l.id; state.zoom=l.id; draw(); };
+    arena.appendChild(n);
+    const line=document.createElementNS("http://www.w3.org/2000/svg","line");
+    line.setAttribute("x1",cx); line.setAttribute("y1",cy); line.setAttribute("x2",x); line.setAttribute("y2",y);
+    line.setAttribute("stroke", l.status==="hit"?"#f5c542": l.status==="live"?"#3dff9a":"#5ce1ff");
+    line.setAttribute("stroke-width", l.game===leg().game ? "2.5":"1.2");
+    line.setAttribute("opacity",".8");
+    svg.appendChild(line);
+  });
+  arena.classList.toggle("zoomed", !!state.zoom);
+  if(state.zoom){
+    const l=leg(), g=gameOf(l);
+    $("zoomC").innerHTML = `<div class="row"><div><div class="kicker">${g.label}</div><h2>${l.line}</h2></div><button class="ghost" id="unzoom" type="button">Back to map</button></div>${intelHTML(l)}`;
+    $("unzoom").onclick = ()=>{ state.zoom=null; draw(); };
+  }
+}
+
+function draw(){
+  document.body.dataset.concept = state.concept;
+  document.querySelectorAll("#concepts button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.concept===state.concept));
+  $("sim").setAttribute("aria-pressed", state.sim);
+  $("sim").textContent = state.sim ? "Demo ticks on" : "Demo ticks off";
+  $("motion").setAttribute("aria-pressed", state.motion);
+  $("motion").textContent = state.motion ? "Effects on" : "Effects off";
+  $("clock").textContent = state.sim ? "Demo clock running on snapshot" : "Frozen snapshot";
+  if(state.concept==="a") renderA();
+  if(state.concept==="b") renderB();
+  if(state.concept==="c") renderC();
+}
+
+document.addEventListener("click", e=>{
+  const c=e.target.closest("#concepts [data-concept]");
+  if(c){ state.concept=c.dataset.concept; state.zoom=null; draw(); return; }
+  const t=e.target.closest("[data-ticket]");
+  if(t){ state.ticket=t.dataset.ticket; state.leg=ticket().legs[0].id; state.flipped=false; state.zoom=null; draw(); return; }
+  const l=e.target.closest("[data-leg]");
+  if(l && state.concept!=="c"){ state.leg=l.dataset.leg; $("slipB").style.transform=""; draw(); }
+});
+$("slipB").addEventListener("click", e=>{
+  if(e.target.closest("[data-leg]")) return;
+  state.flipped=!state.flipped; $("slipB").style.transform=""; draw();
+});
+$("sim").onclick=()=>{ state.sim=!state.sim; draw(); };
+$("motion").onclick=()=>{ state.motion=!state.motion; document.body.classList.toggle("reduce", !state.motion); draw(); };
+
+function tick(){
+  if(!state.sim) return;
+  let changed=false, cashed=false;
+  TICKETS.forEach(t=>t.legs.forEach(l=>{
+    if(l.status!=="live" || !l.target) return;
+    if(Math.random()>.55) return;
+    l.current = Math.min(l.target, (l.current||0)+1);
+    if(l.unit) l.need = l.current>=l.target ? "Cleared the line" : `Needs ${l.target-l.current}`;
+    if(l.current>=l.target){ l.status="hit"; l.progress=1; toast(`${l.line} just hit`); }
+    changed=true;
+  }));
+  TICKETS.forEach(t=>{
+    const liveLeft=t.legs.some(l=>l.status==="live"||l.status==="pending");
+    if(!liveLeft && t.legs.every(l=>l.status==="hit") && t.id===state.ticket) cashed=true;
+  });
+  if(changed){
+    draw();
+    document.querySelectorAll(".leg.on,.stamp.on,.need").forEach(el=>el.classList.add("flash"));
+    if(cashed) burst();
+  }
+}
+setInterval(tick, 2200);
+
+const canvas=$("fx"), ctx=canvas.getContext("2d");
+let parts=[];
+function resize(){ canvas.width=innerWidth; canvas.height=innerHeight; }
+addEventListener("resize", ()=>{ resize(); if(state.concept==="c") draw(); });
+resize();
+function spawn(n=40){
+  for(let i=0;i<n;i++) parts.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,a:Math.random()*.5+.1,r:Math.random()*1.8+.4});
+}
+spawn(70);
+function burst(){
+  for(let i=0;i<50;i++) parts.push({x:canvas.width/2,y:canvas.height/2,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,a:1,r:2+Math.random()*2,life:40});
+}
+function loop(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(state.motion){
+    parts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.life){ p.life--; p.a*=.96; }
+      if(p.x<0||p.x>canvas.width) p.vx*=-1;
+      if(p.y<0||p.y>canvas.height) p.vy*=-1;
+      ctx.beginPath(); ctx.fillStyle=`rgba(245,197,66,${p.a})`; ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    });
+    parts=parts.filter(p=>!p.life || p.life>0);
+    if(parts.length<70) spawn(4);
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+
+document.querySelector(".wrap").addEventListener("pointermove", e=>{
+  if(!state.motion || state.concept!=="b") return;
+  const slip=$("slipB");
+  const r=slip.getBoundingClientRect();
+  const dx=(e.clientX-r.left)/r.width-.5, dy=(e.clientY-r.top)/r.height-.5;
+  if(!state.flipped) slip.style.transform=`rotateY(${dx*16}deg) rotateX(${-dy*12}deg)`;
+});
+document.querySelector(".wrap").addEventListener("pointerleave", ()=>{ $("slipB").style.transform=""; });
+
+draw();
+</script>
+</body>
+</html>

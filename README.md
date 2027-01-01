@@ -2,6 +2,10 @@
 
 An editable single-page NBA and NHL scoreboard snapshot. Open `index.html` in a browser to run it. The source contains the HTML, CSS, JavaScript and snapshot data; no build step is required.
 
+## Tracker concepts
+
+Open `tracker-examples/index.html` to compare three interactive sports-tracker layouts. Each one is built on the same snapshot and shows sample parlay tickets, live leg progress, and the game details needed to follow a slip. These tickets are demo tracking data, not betting advice. Scores still come from the static snapshot; the demo clock only animates sample legs.
+
 ## Working with your AI
 
 Connect this private repository to your coding AI, or clone/download the repository and open the files in your AI workspace. Ask it to inspect the existing source, implement requested changes, and preserve features and mobile layout. Test changes locally, then commit to a branch and open a pull request so both collaborators can review and merge. Pull the latest main branch before starting new work.
