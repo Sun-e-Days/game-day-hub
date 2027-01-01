@@ -191,10 +191,34 @@ body[data-concept=c] .only-a,body[data-concept=c] .only-b{display:none}
 .tag{display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;font:700 11px/1 Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#f5c54222;color:var(--gold)}
 .leg.bestleg,.stamp.bestleg,.node.bestleg{border-color:#f5c542aa}
 .node .tag{margin-top:4px}
+.options,.compare,.sports{border:1px solid var(--line);background:linear-gradient(180deg,#171c28ee,#0d1118ee);border-radius:20px;padding:14px;margin:0 0 14px}
+.options{border-color:#f5c54266;box-shadow:0 0 28px #f5c54218}
+.options h2,.compare h2,.sports h2{font:400 1.45rem/1 Bebas Neue,sans-serif;letter-spacing:.04em;margin:0}
+.options p,.compare p,.sports p{margin:8px 0 0;color:var(--ink)}
+.option-grid,.compare-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.option,.compare-card{border:1px solid var(--line);background:#ffffff08;border-radius:18px;padding:14px;display:grid;gap:8px;align-content:start}
+.option h3,.compare-card h3{font:400 1.7rem/1 Bebas Neue,sans-serif;letter-spacing:.04em;margin:0}
+.option .good,.compare-card .good{margin:0;color:var(--gold);font-weight:700}
+.option p,.compare-card p{margin:0;color:var(--mut);font-size:14px;line-height:1.4}
+.option button,.compare-card button,.compare-actions button,.sports button{min-height:44px}
+.option-actions,.compare-actions,.sport-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sports .sport-row{margin-top:10px}
+.sports button[aria-pressed=true]{background:var(--gold);color:#140e02;border-color:var(--gold);font-weight:700}
+.compare-card ul{margin:0;padding-left:18px;color:var(--ink)}
+.compare-card li{margin:0 0 6px}
+.nfl-note{border:1px solid #5ce1ff55;background:#5ce1ff12;color:var(--ice);border-radius:16px;padding:10px 12px;margin:0 0 14px}
+body[data-view=options] .layout-only,body[data-view=compare] .layout-only{display:none}
+body[data-view=layout] .options,body[data-view=layout] .compare,body[data-view=compare] .board{display:none}
+body[data-view=options] .compare,body[data-view=options] .board{display:none}
+@media (max-width:980px){
+  .option-grid,.compare-grid{grid-template-columns:1fr}
+}
 @media (max-width:520px){
   .keys dl{grid-template-columns:1fr}
   .guide,.now,.keys{padding:12px}
   .arena{min-height:740px}
+  .option h3,.compare-card h3{font-size:1.55rem}
+  .sports button,.switch button{flex:1 1 140px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*:before{animation:none!important;transition:none!important}
@@ -202,38 +226,93 @@ body[data-concept=c] .only-a,body[data-concept=c] .only-b{display:none}
 }
 </style>
 </head>
-<body data-concept="a">
+<body data-concept="a" data-view="options">
 <canvas id="fx"></canvas>
 <div class="scan" aria-hidden="true"></div>
 <div class="wrap">
   <div class="top">
     <div class="brand">
       <h1>GAME DAY TRACKER</h1>
-      <p>Review your tickets before tip, then follow what still needs to hit once games are on. Sample tracking data from the Dec 29–30 snapshot.</p>
+      <p>Three layouts, same tickets. Compare them together, then each of you can open the one that fits. NBA and NHL come from the Dec 29–30 snapshot. NFL is a labeled sample slate.</p>
     </div>
     <div>
       <div class="banner">Snapshot · not a live feed</div>
       <div class="switch" style="margin-top:10px" id="concepts">
-        <button type="button" data-concept="a" aria-pressed="true">War Room</button>
+        <button type="button" data-view="options" aria-pressed="true">Options</button>
+        <button type="button" data-concept="a" aria-pressed="false">War Room</button>
         <button type="button" data-concept="b" aria-pressed="false">Slip Theater</button>
         <button type="button" data-concept="c" aria-pressed="false">Arena Pulse</button>
+        <button type="button" data-view="compare" aria-pressed="false">Compare</button>
       </div>
-      <p class="layout-note" id="layoutNote">War Room keeps tickets, legs, and leg details side by side.</p>
+      <p class="layout-note" id="layoutNote">No layout is selected yet. Compare the three options, then open one to try it.</p>
     </div>
   </div>
-  <div class="phase" id="phase" role="group" aria-label="Game timing">
+  <section class="options" id="options">
+    <div class="kicker">Choose together · no layout is picked for you</div>
+    <h2>Three layouts to compare</h2>
+    <p>Each option tracks the same NBA, NHL, and sample NFL tickets. Read what each layout is good for, open one, then switch or compare again. The choice stays with you.</p>
+    <div class="option-grid">
+      <article class="option">
+        <div class="kicker">Option 1</div>
+        <h3>War Room</h3>
+        <p class="good">Good for reading every ticket, leg, and detail at once.</p>
+        <p>Tickets sit on the left, legs in the middle, and the selected leg’s score, record, injury note, and correlated legs on the right. On a phone the three columns stack.</p>
+        <button class="ghost" type="button" data-open="a">Open War Room</button>
+      </article>
+      <article class="option">
+        <div class="kicker">Option 2</div>
+        <h3>Slip Theater</h3>
+        <p class="good">Good for following one parlay as a card you can flip.</p>
+        <p>Each ticket is a slip. The front shows every leg and what still needs to hit. The back shows the sample stake and ticket health. Full notes stay under the card.</p>
+        <button class="ghost" type="button" data-open="b">Open Slip Theater</button>
+      </article>
+      <article class="option">
+        <div class="kicker">Option 3</div>
+        <h3>Arena Pulse</h3>
+        <p class="good">Good for seeing the whole ticket as a map.</p>
+        <p>The center counts legs that have hit. Each node is one leg, with the sport and both teams. Tap a node to zoom into that leg.</p>
+        <button class="ghost" type="button" data-open="c">Open Arena Pulse</button>
+      </article>
+    </div>
+    <div class="option-actions">
+      <button class="ghost" type="button" data-view="compare">Compare all three</button>
+    </div>
+  </section>
+  <section class="compare" id="compare">
+    <div class="kicker">Same ticket · three presentations</div>
+    <h2>Compare the layouts</h2>
+    <p id="compareLead">The same selected ticket is shown three ways. Switch tickets if you want, then open any layout. None of these is marked as the choice.</p>
+    <div class="tickets" id="compareTickets"></div>
+    <div class="compare-grid" id="compareGrid"></div>
+    <div class="compare-actions">
+      <button class="ghost" type="button" data-view="options">Back to options</button>
+    </div>
+  </section>
+  <section class="sports" id="sports">
+    <div class="kicker">Sport</div>
+    <h2>NBA, NHL, and NFL</h2>
+    <p>Filter the tickets and best legs. NFL games are a sample slate because the Dec 29–30 snapshot has no NFL games.</p>
+    <div class="sport-row" role="group" aria-label="Sport filter">
+      <button class="ghost" type="button" data-sport="all" aria-pressed="true">All sports</button>
+      <button class="ghost" type="button" data-sport="NBA" aria-pressed="false">NBA</button>
+      <button class="ghost" type="button" data-sport="NHL" aria-pressed="false">NHL</button>
+      <button class="ghost" type="button" data-sport="NFL" aria-pressed="false">NFL</button>
+    </div>
+  </section>
+  <p class="nfl-note" id="nflNote" hidden>Sample NFL slate · not part of the Dec 29–30 snapshot · no sportsbook odds</p>
+  <div class="phase layout-only" id="phase" role="group" aria-label="Game timing">
     <button class="ghost" type="button" data-phase="before" aria-pressed="true">Before the game</button>
     <button class="ghost" type="button" data-phase="during" aria-pressed="false">During the game</button>
   </div>
   <div class="meta">
-    <button class="ghost" id="sim" type="button" aria-pressed="false">Demo ticks off</button>
+    <button class="ghost layout-only" id="sim" type="button" aria-pressed="false">Demo ticks off</button>
     <button class="ghost" id="motion" type="button" aria-pressed="true">Effects on</button>
-    <button class="ghost" id="replay" type="button">Walk me through</button>
+    <button class="ghost layout-only" id="replay" type="button">Walk me through</button>
     <button class="ghost" id="keysBtn" type="button" aria-pressed="false">What the numbers mean</button>
     <a class="chip" href="../index.html">Open original hub</a>
     <span class="chip" id="clock">Frozen snapshot</span>
   </div>
-  <section class="guide" id="guide" aria-live="polite">
+  <section class="guide layout-only" id="guide" aria-live="polite">
     <div class="kicker" id="guideKicker">Walkthrough · before the game</div>
     <h2 id="guideTitle">Pick a ticket</h2>
     <p id="guideBody">Start with one parlay. Tap a ticket to review every leg on it.</p>
@@ -247,10 +326,10 @@ body[data-concept=c] .only-a,body[data-concept=c] .only-b{display:none}
   <section class="best" id="bestLegs">
     <div class="kicker">Snapshot tracking · not a live feed · not betting advice</div>
     <h2>Best legs to build from</h2>
-    <p id="bestNote">This snapshot has no sportsbook odds, so these legs are ranked from the stats on the board. Sample ticket prices are not used.</p>
+    <p id="bestNote">This board has no sportsbook odds, so these legs are ranked from the stats on the board. Sample ticket prices are not used. NFL legs use the labeled sample slate.</p>
     <div class="best-list" id="bestList"></div>
   </section>
-  <section class="now" id="now">
+  <section class="now layout-only" id="now">
     <div class="kicker" id="nowKicker">Before the game</div>
     <h2 id="nowTitle">Get set before tip</h2>
     <p id="nowBody">Pick a ticket, open each leg, and check the numbers, injuries, and records.</p>
@@ -263,14 +342,14 @@ body[data-concept=c] .only-a,body[data-concept=c] .only-b{display:none}
       <div><dt>Needs</dt><dd>What still has to happen. “Needs 8” means 8 more points to clear the line.</dd></div>
       <div><dt>Current</dt><dd>Where the stat sits right now, such as 22 points toward a 29.5 line.</dd></div>
       <div><dt>Game score</dt><dd>The score for that matchup. A dash means the game has not tipped.</dd></div>
-      <div><dt>Season mark</dt><dd>The player’s usual production, so you can see if the line is above or below it.</dd></div>
-      <div><dt>Record, home, road, last 10</dt><dd>How the picked team has been playing in those spots.</dd></div>
+      <div><dt>Season mark</dt><dd>The player’s usual production, such as points, passing yards, or rushing yards, so you can see if the line is above or below it.</dd></div>
+      <div><dt>Record, home, road, last 10</dt><dd>How the picked team has been playing in those spots. NFL sample teams use last 5 instead of last 10.</dd></div>
       <div><dt>Injury note</dt><dd>Availability captured in this snapshot. Confirm it again before tip.</dd></div>
       <div><dt>Correlated legs</dt><dd>Other legs on this ticket from the same game. They tend to move together.</dd></div>
     </dl>
   </section>
 
-  <div class="board">
+  <div class="board layout-only">
     <section class="panel only-a">
       <div class="kicker">Step 1</div>
       <h2>Your parlays</h2>
@@ -351,7 +430,15 @@ const TEAMS = {
   EDM:{name:"Oilers",color:"#d14520",rec:"28-9-4",pts:60},
   BOSNHL:{name:"Bruins",color:"#ffb81c",rec:"21-17-1",pts:43},
   CAR:{name:"Hurricanes",color:"#cc0000",rec:"30-6-3",pts:63},
-  PIT:{name:"Penguins",color:"#cfcfcf",rec:"15-21-3",pts:33}
+  PIT:{name:"Penguins",color:"#cfcfcf",rec:"15-21-3",pts:33},
+  KC:{name:"Chiefs",abbr:"KC",color:"#e31837",rec:"12-3",home:"7-1",road:"5-2",l5:"4-1",pf:28.1,pa:17.8},
+  BUF:{name:"Bills",abbr:"BUF",color:"#00338d",rec:"11-4",home:"6-2",road:"5-2",l5:"4-1",pf:29.4,pa:19.6},
+  PHI:{name:"Eagles",abbr:"PHI",color:"#004c54",rec:"10-5",home:"6-2",road:"4-3",l5:"3-2",pf:26.7,pa:20.1},
+  DALNFL:{name:"Cowboys",abbr:"DAL",color:"#041e42",rec:"8-7",home:"5-3",road:"3-4",l5:"2-3",pf:24.8,pa:23.9},
+  SF:{name:"49ers",abbr:"SF",color:"#aa0000",rec:"9-6",home:"5-2",road:"4-4",l5:"3-2",pf:25.2,pa:21.4},
+  SEA:{name:"Seahawks",abbr:"SEA",color:"#002244",rec:"8-7",home:"5-3",road:"3-4",l5:"3-2",pf:22.6,pa:21.0},
+  BAL:{name:"Ravens",abbr:"BAL",color:"#241773",rec:"10-5",home:"6-2",road:"4-3",l5:"4-1",pf:27.9,pa:20.8},
+  PITNFL:{name:"Steelers",abbr:"PIT",color:"#ffb612",rec:"9-6",home:"6-2",road:"3-4",l5:"3-2",pf:21.3,pa:18.9}
 };
 
 const GAMES = {
@@ -363,7 +450,11 @@ const GAMES = {
   "LACIND":{label:"Clippers at Pacers",away:"LAC",home:"IND",score:"118-120",status:"Final",sport:"NBA",note:"Pacers: Haliburton out. Siakam was questionable (personal)."},
   "ORLCHA":{label:"Magic at Hornets",away:"ORL",home:"CHA",score:"79-102",status:"Final",sport:"NBA",note:"Magic: Banchero and Franz Wagner out."},
   "CARPIT":{label:"Hurricanes at Penguins",away:"CAR",home:"PIT",score:"7-4",status:"Final",sport:"NHL",note:"NHL scratches aren’t in this snapshot."},
-  "EDMBOS":{label:"Oilers at Bruins",away:"EDM",home:"BOS",score:"—",status:"Wed 5:30 PM",sport:"NHL",note:"NHL scratches aren’t included. Check lineup news.",homeWin:45.8}
+  "EDMBOS":{label:"Oilers at Bruins",away:"EDM",home:"BOS",score:"—",status:"Wed 5:30 PM",sport:"NHL",note:"NHL scratches aren’t included. Check lineup news.",homeWin:45.8},
+  "KCBBUF":{label:"Chiefs at Bills",away:"KC",home:"BUF",score:"17-20",status:"Live",sport:"NFL",note:"Sample NFL slate. Bills: starting corner was listed questionable. Confirm the official injury report."},
+  "PHIDAL":{label:"Eagles at Cowboys",away:"PHI",home:"DALNFL",score:"27-24",status:"Final",sport:"NFL",note:"Sample NFL slate. Cowboys: left tackle was out. This game is already final in the sample."},
+  "SFSEA":{label:"49ers at Seahawks",away:"SF",home:"SEA",score:"—",status:"Sun 3:25 PM",sport:"NFL",note:"Sample NFL slate. 49ers: receiver was listed questionable. Check the official report before kickoff."},
+  "BALPIT":{label:"Ravens at Steelers",away:"BAL",home:"PITNFL",score:"—",status:"Sun 7:20 PM",sport:"NFL",note:"Sample NFL slate. No late injury note captured for this sample game."}
 };
 
 const TICKETS = [
@@ -400,12 +491,29 @@ const TICKETS = [
       {id:"l13",game:"ORLCHA",side:"CHA",kind:"Moneyline",line:"CHA ML",currentLabel:"CHA 102-79",progress:1,status:"hit",player:"Team",need:"Final 102-79",avg:"Last 10: 9-1",why:"Hornets ran away after Orlando sat Banchero and Wagner."},
       {id:"l14",game:"CARPIT",side:"CAR",kind:"Moneyline",line:"CAR ML",currentLabel:"CAR 7-4",progress:1,status:"hit",player:"Team",need:"Final 7-4",avg:"30-6-3 · 63 PTS",why:"Best NHL record in the snapshot closed it out in Pittsburgh."}
     ]
+  },
+  {
+    id:"nfl-live", name:"Sample NFL live card", stake:20,
+    legs:[
+      {id:"n1",game:"KCBBUF",side:"BUF",kind:"Moneyline",line:"BUF ML",currentLabel:"BUF 20-17",progress:.62,status:"live",player:"Team",need:"Protect a 3-point lead",avg:"Home 6-2 · Last 5: 4-1",why:"Bills lead by 3 in the sample live slate. Chiefs are 5-2 on the road, so the lead is thin."},
+      {id:"n2",game:"KCBBUF",side:"BUF",kind:"Player yards",line:"Allen Over 249.5 pass yds",current:188,target:250,unit:"YDS",status:"live",player:"Josh Allen",need:"Needs 62 yards",avg:"268.4 pass YPG",why:"Season passing mark sits above the line. Same game as the Bills moneyline, so these legs move together."},
+      {id:"n3",game:"KCBBUF",side:"KC",kind:"Player yards",line:"Kelce Over 64.5 rec yds",current:41,target:65,unit:"YDS",status:"live",player:"Travis Kelce",need:"Needs 24 yards",avg:"71.2 rec YPG",why:"Receiving mark is above the line. He needs a late target share if Kansas City stays behind."}
+    ]
+  },
+  {
+    id:"nfl-sunday", name:"Sample NFL Sunday card", stake:15,
+    legs:[
+      {id:"n4",game:"SFSEA",side:"SF",kind:"Moneyline",line:"SF ML",progress:0,status:"pending",player:"Team",need:"Kicks Sun 3:25 PM",avg:"Road 4-4 · Last 5: 3-2",why:"49ers are close to even on the road. Confirm the questionable receiver before kickoff."},
+      {id:"n5",game:"SFSEA",side:"SF",kind:"Player yards",line:"McCaffrey Over 79.5 rush yds",current:0,target:80,unit:"YDS",status:"pending",player:"Christian McCaffrey",need:"Needs 80 yards",avg:"86.5 rush YPG",why:"Rushing mark is just above the line. Same game as the 49ers moneyline."},
+      {id:"n6",game:"BALPIT",side:"BAL",kind:"Spread",line:"BAL -2.5",progress:0,status:"pending",player:"Team",need:"Kicks Sun 7:20 PM",avg:"Last 5: 4-1 · 27.9 PPG",why:"Ravens have the stronger last-5 mark and score more per game than Pittsburgh allows."},
+      {id:"n7",game:"PHIDAL",side:"PHI",kind:"Moneyline",line:"PHI ML",currentLabel:"PHI 27-24",progress:1,status:"hit",player:"Team",need:"Final 27-24",avg:"Road win",why:"Eagles closed the sample final in Dallas after the Cowboys left tackle was out."}
+    ]
   }
 ];
 
 const state = {
-  concept:"a", ticket:TICKETS[0].id, leg:TICKETS[0].legs[1].id, sim:false, motion:true, flipped:false, zoom:null,
-  phase:"before", tour:{open:true, step:0}, keys:false
+  view:"options", concept:"a", sport:"all", ticket:TICKETS[0].id, leg:TICKETS[0].legs[1].id, sim:false, motion:true, flipped:false, zoom:null,
+  phase:"before", tour:{open:false, step:0}, keys:false
 };
 
 const $ = id => document.getElementById(id);
@@ -445,11 +553,25 @@ function toast(msg){
 
 function teamOf(game, code){
   if(game && game.sport==="NHL" && code==="BOS") return TEAMS.BOSNHL;
+  if(game && game.sport==="NFL" && code==="DAL") return TEAMS.DALNFL;
+  if(game && game.sport==="NFL" && code==="PIT") return TEAMS.PITNFL;
   return TEAMS[code];
+}
+function teamKey(game, code){
+  if(game && game.sport==="NHL" && code==="BOS") return "BOSNHL";
+  if(game && game.sport==="NFL" && (code==="DAL" || code==="DALNFL")) return "DALNFL";
+  if(game && game.sport==="NFL" && (code==="PIT" || code==="PITNFL")) return "PITNFL";
+  return code;
+}
+function teamAbbr(game, code){
+  const team = teamOf(game, code);
+  return (team && team.abbr) || (code==="DALNFL" ? "DAL" : code==="PITNFL" ? "PIT" : code);
 }
 function sportIcon(sport){
   const ball = sport==="NHL"
     ? `<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13" rx="8" ry="4.2" fill="#d7dde8"/><ellipse cx="12" cy="11.2" rx="8" ry="4.2" fill="#f4f7fb"/><path d="M7 11.2h10" stroke="#8b95a8" stroke-width="1.2"/></svg>`
+    : sport==="NFL"
+    ? `<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5.4" transform="rotate(-28 12 12)" fill="#8b4518"/><path d="M8.2 13.4c2.2-3.4 6.4-4.6 9.2-2.4" fill="none" stroke="#f4f1e8" stroke-width="1.1"/><path d="M10.2 11.2h3.6M10.6 12.6h3.2M11 14h2.6" stroke="#f4f1e8" stroke-width="1"/></svg>`
     : `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="#e87722"/><path d="M12 3.8v16.4M3.8 12h16.4M6.2 6.4c2.4 2.2 2.4 9 0 11.2M17.8 6.4c-2.4 2.2-2.4 9 0 11.2" fill="none" stroke="#5a2a0c" stroke-width="1.3"/></svg>`;
   return `<span class="sport" title="${sport}">${ball}</span><span class="sportlab">${sport}</span>`;
 }
@@ -471,13 +593,50 @@ const MARKS = {
   EDM:`<path d="M12 4.4c3.4 4.2 5.2 6.8 5.2 9.2A5.2 5.2 0 0 1 6.8 13.6C6.8 11.2 8.6 8.6 12 4.4z" fill="#f4f1e8"/>`,
   BOSNHL:`<circle cx="12" cy="13" r="5" fill="#ffb81c"/><circle cx="8.4" cy="8.6" r="1.8" fill="#ffb81c"/><circle cx="15.6" cy="8.6" r="1.8" fill="#ffb81c"/>`,
   CAR:`<path d="M12 5.2c3.8 0 6.4 2.4 6.4 5.2 0 1.6-1 2.6-2.4 2.6-1.2 0-2-.8-2-1.8 0 2.2-1.6 3.8-3.8 3.8-2.6 0-4.6-2-4.6-4.6 0-3 2.6-5.2 6.4-5.2z" fill="#f4f1e8"/>`,
-  PIT:`<ellipse cx="12" cy="13.2" rx="4.2" ry="5.4" fill="#f4f1e8"/><circle cx="12" cy="8.2" r="2.6" fill="#f4f1e8"/><circle cx="11" cy="8" r=".6" fill="#111"/><circle cx="13" cy="8" r=".6" fill="#111"/><path d="M10.4 14.2h3.2" stroke="#f5c542" stroke-width="1.2"/>`
+  PIT:`<ellipse cx="12" cy="13.2" rx="4.2" ry="5.4" fill="#f4f1e8"/><circle cx="12" cy="8.2" r="2.6" fill="#f4f1e8"/><circle cx="11" cy="8" r=".6" fill="#111"/><circle cx="13" cy="8" r=".6" fill="#111"/><path d="M10.4 14.2h3.2" stroke="#f5c542" stroke-width="1.2"/>`,
+  KC:`<path d="M6 16.5 12 5.5l6 11H6z" fill="#f5c542"/><path d="M9.2 16.5 12 11l2.8 5.5" fill="#e31837"/>`,
+  BUF:`<path d="M5.5 14.5c2-5 5-7.5 6.5-8.5 1.5 1 4.5 3.5 6.5 8.5" fill="none" stroke="#f4f1e8" stroke-width="1.6"/><circle cx="12" cy="14.8" r="2.2" fill="#c60c30"/>`,
+  PHI:`<path d="M7 16.5c1.5-6 3.2-9 5-11 1.8 2 3.5 5 5 11" fill="none" stroke="#a5acaf" stroke-width="1.7"/><path d="M8.5 13.5h7" stroke="#a5acaf" stroke-width="1.5"/>`,
+  DALNFL:`<path d="M12 4.5 14.2 10H20l-4.6 3.4 1.8 5.6L12 15.8 6.8 19l1.8-5.6L4 10h5.8z" fill="#869397"/>`,
+  SF:`<path d="M12 4.2c3.8 2.4 6 5.2 6 8.2A6 6 0 0 1 6 12.4c0-3 2.2-5.8 6-8.2z" fill="#b3995d"/>`,
+  SEA:`<path d="M5 14.5c3-1 5-4.8 7-8.5 2 3.7 4 7.5 7 8.5-2.4.8-4.4 2.4-7 2.4s-4.6-1.6-7-2.4z" fill="#69be28"/>`,
+  BAL:`<path d="M12 4.8 18.5 12 12 19.2 5.5 12z" fill="#9e7c0c"/><path d="M12 8.2 15.4 12 12 15.8 8.6 12z" fill="#f4f1e8"/>`,
+  PITNFL:`<circle cx="12" cy="12" r="6.2" fill="none" stroke="#c4ced4" stroke-width="1.6"/><circle cx="12" cy="12" r="2.2" fill="#c4ced4"/>`
 };
+function visibleTickets(){
+  if(state.sport==="all") return TICKETS;
+  return TICKETS.filter(t => t.legs.some(l => gameOf(l).sport===state.sport));
+}
+function visibleLegs(list){
+  if(state.sport==="all") return list;
+  return list.filter(l => gameOf(l).sport===state.sport);
+}
+function ensureTicket(){
+  const tickets = visibleTickets();
+  if(!tickets.length) return;
+  if(!tickets.some(t => t.id===state.ticket)){
+    state.ticket = tickets[0].id;
+    state.leg = tickets[0].legs[0].id;
+    state.flipped = false;
+    state.zoom = null;
+  }
+  const current = ticket();
+  const shown = visibleLegs(current.legs);
+  if(shown.length && !shown.some(l => l.id===state.leg)) state.leg = shown[0].id;
+}
+function priceText(t){
+  return t.odds ? `Sample ${t.odds}` : "No sportsbook odds";
+}
+function moneyText(t, h){
+  if(t.toWin) return `$${t.stake} to win $${t.toWin} · ${h.hit}/${h.total}`;
+  return `Sample stake $${t.stake} · ${h.hit}/${h.total} · no sportsbook odds`;
+}
 function teamIcon(game, code, pick){
   const team = teamOf(game, code) || {name:code, color:"#333"};
-  const key = game && game.sport==="NHL" && code==="BOS" ? "BOSNHL" : code;
-  const art = MARKS[key] || `<text x="12" y="15" text-anchor="middle" font-size="8" fill="#fff">${code}</text>`;
-  return `<span class="mark ${pick===code?"pick":""}" title="${team.name}" style="background:${team.color}"><svg viewBox="0 0 24 24" aria-hidden="true">${art}</svg></span><span class="sidelab">${code}</span>`;
+  const key = teamKey(game, code);
+  const art = MARKS[key] || `<text x="12" y="15" text-anchor="middle" font-size="8" fill="#fff">${teamAbbr(game, code)}</text>`;
+  const picked = pick===code || teamKey(game, pick)===key;
+  return `<span class="mark ${picked?"pick":""}" title="${team.name}" style="background:${team.color}"><svg viewBox="0 0 24 24" aria-hidden="true">${art}</svg></span><span class="sidelab">${teamAbbr(game, code)}</span>`;
 }
 function matchupHTML(game, pick, compact){
   const away = teamOf(game, game.away), home = teamOf(game, game.home);
@@ -512,7 +671,7 @@ function intelHTML(l){
     ${team.home?`<div class="statgrid">
       <div class="stat"><span class="kicker">Home</span><b>${team.home}</b></div>
       <div class="stat"><span class="kicker">Road</span><b>${team.road}</b></div>
-      <div class="stat"><span class="kicker">Last 10</span><b>${team.l10}</b></div>
+      <div class="stat"><span class="kicker">${team.l10?"Last 10":"Last 5"}</span><b>${team.l10 || team.l5}</b></div>
       <div class="stat"><span class="kicker">PF / PA</span><b>${team.pf} / ${team.pa}</b></div>
     </div>`:`<div class="stat"><span class="kicker">Points</span><b>${team.pts ?? "—"}</b></div>`}
     <div class="stat"><span class="kicker">Why this leg is live or pending</span><b style="font:600 15px/1.4 Barlow,sans-serif">${l.why}</b></div>
@@ -522,20 +681,20 @@ function intelHTML(l){
 }
 
 function renderTickets(el){
-  el.innerHTML = TICKETS.map(t=>{
+  el.innerHTML = visibleTickets().map(t=>{
     const h=health(t);
     const tone = h.dead?"miss":h.cashed?"hit":h.live?"live":"pending";
     return `<button class="ticket ${t.id===state.ticket?"on":""}" data-ticket="${t.id}">
       <div class="row"><b>${t.name}</b>${statusPill(tone)}</div>
       ${ticketMarks(t)}
-      <div class="row" style="margin-top:6px"><span class="kicker">${h.hit}/${h.total} legs hit · ${h.live} live</span><span class="money">Sample ${t.odds}</span></div>
+      <div class="row" style="margin-top:6px"><span class="kicker">${h.hit}/${h.total} legs hit · ${h.live} live</span><span class="money">${priceText(t)}</span></div>
       <div class="bar"><i style="width:${(h.hit/h.total)*100}%"></i></div>
     </button>`;
   }).join("");
 }
 
 function renderLegs(el){
-  el.innerHTML = legs().map(l=>{
+  el.innerHTML = visibleLegs(legs()).map(l=>{
     const g=gameOf(l), p=pct(l);
     return `<button class="leg ${l.id===state.leg?"on":""} ${isBest(l)?"bestleg":""} ${l.status==="live"&&state.motion?"pulse":""}" data-leg="${l.id}">
       <div class="row">${ring(p,l.status)}<div style="flex:1">
@@ -553,14 +712,14 @@ function renderA(){
   const t=ticket(), l=leg(), h=health(t);
   renderTickets($("ticketListA"));
   $("ticketNameA").textContent = t.name;
-  $("ticketMoneyA").textContent = `$${t.stake} to win $${t.toWin} · ${h.hit}/${h.total}`;
+  $("ticketMoneyA").textContent = moneyText(t, h);
   renderLegs($("legListA"));
   $("intelTitleA").textContent = l.line;
   $("intelA").innerHTML = intelHTML(l);
 }
 
 function renderB(){
-  $("deckB").innerHTML = TICKETS.map(t=>`<button class="ghost ${t.id===state.ticket?"on":""}" data-ticket="${t.id}" aria-pressed="${t.id===state.ticket}">${t.name}${ticketMarks(t)}</button>`).join("");
+  $("deckB").innerHTML = visibleTickets().map(t=>`<button class="ghost ${t.id===state.ticket?"on":""}" data-ticket="${t.id}" aria-pressed="${t.id===state.ticket}">${t.name}${ticketMarks(t)}</button>`).join("");
   $("deckB").classList.toggle("more", $("deckB").scrollWidth > $("deckB").clientWidth + 4);
   const t=ticket(), h=health(t);
   $("slipB").classList.toggle("flip", state.flipped);
@@ -569,8 +728,8 @@ function renderB(){
     <h2 style="font:400 2.2rem/1 Bebas Neue,sans-serif;margin:8px 0">${t.name}</h2>
     ${ticketMarks(t)}
     <div class="foil"></div>
-    <div class="row"><span>${t.legs.length}-leg parlay</span><span class="money">Sample ${t.odds}</span></div>
-    ${t.legs.map(l=>`<button class="stamp ${l.status} ${l.id===state.leg?"on":""} ${isBest(l)?"bestleg":""}" data-leg="${l.id}">
+    <div class="row"><span>${t.legs.length}-leg parlay</span><span class="money">${priceText(t)}</span></div>
+    ${visibleLegs(t.legs).map(l=>`<button class="stamp ${l.status} ${l.id===state.leg?"on":""} ${isBest(l)?"bestleg":""}" data-leg="${l.id}">
       ${ring(pct(l), l.status)}<div style="flex:1"><div class="row"><b>${l.line}</b><span>${isBest(l)?`<span class="tag">Best leg</span> `:""}${statusPill(l.status)}</span></div>${matchupHTML(gameOf(l), l.side)}<div class="kicker">${l.need} · ${gameOf(l).label}</div></div>
     </button>`).join("")}
   `;
@@ -580,7 +739,7 @@ function renderB(){
     ${ticketMarks(t)}
     <div class="statgrid">
       <div class="stat"><span class="kicker">Stake</span><b>$${t.stake}</b></div>
-      <div class="stat"><span class="kicker">To win</span><b>$${t.toWin}</b></div>
+      <div class="stat"><span class="kicker">${t.toWin?"To win":"Odds"}</span><b>${t.toWin?`$${t.toWin}`:"None listed"}</b></div>
       <div class="stat"><span class="kicker">Legs hit</span><b>${h.hit}/${h.total}</b></div>
       <div class="stat"><span class="kicker">Still live</span><b>${h.live}</b></div>
     </div>
@@ -607,13 +766,13 @@ function renderC(){
   const nodeW = narrow ? 108 : 148;
   const coreR = narrow ? 46 : 75;
   arena.querySelectorAll(".node").forEach(n=>n.remove());
-  const nodes = legs().map(l=>{
+  const nodes = visibleLegs(legs()).map(l=>{
     const n=document.createElement("button");
     n.className = `node ${l.id===state.leg?"on":""} ${isBest(l)?"bestleg":""}`;
     n.style.width = nodeW+"px";
     n.style.left = "0px"; n.style.top = "0px";
     n.dataset.leg=l.id;
-    n.innerHTML = `${matchupHTML(gameOf(l), l.side, true)}<b>${gameOf(l).away} at ${gameOf(l).home}</b><small>${l.line}</small><small>${l.status} · ${l.need}</small>${isBest(l)?`<span class="tag">Best leg</span>`:""}`;
+    n.innerHTML = `${matchupHTML(gameOf(l), l.side, true)}<b>${teamAbbr(gameOf(l), gameOf(l).away)} at ${teamAbbr(gameOf(l), gameOf(l).home)}</b><small>${l.line}</small><small>${l.status} · ${l.need}</small>${isBest(l)?`<span class="tag">Best leg</span>`:""}`;
     n.onclick = ev => { ev.stopPropagation(); state.leg=l.id; state.zoom=l.id; draw(); };
     arena.appendChild(n);
     return n;
@@ -629,7 +788,6 @@ function renderC(){
   svg.setAttribute("viewBox", `0 0 ${rect.width} ${rect.height}`);
   svg.innerHTML = "";
   nodes.forEach((n,i)=>{
-    const l = legs()[i];
     const a = (-Math.PI/2) + (i/nodes.length)*Math.PI*2;
     const x = cx + Math.cos(a)*rx, y = cy + Math.sin(a)*ry;
     n.style.left = (x-nodeW/2)+"px"; n.style.top=(y-n.offsetHeight/2)+"px";
@@ -652,7 +810,7 @@ function renderC(){
     }
   });
   nodes.forEach((n,i)=>{
-    const l = legs()[i];
+    const l = visibleLegs(legs())[i];
     const x = n.offsetLeft + n.offsetWidth/2, y = n.offsetTop + n.offsetHeight/2;
     const line=document.createElementNS("http://www.w3.org/2000/svg","line");
     line.setAttribute("x1",cx); line.setAttribute("y1",cy); line.setAttribute("x2",x); line.setAttribute("y2",y);
@@ -746,10 +904,11 @@ function rankLeg(l){
     score += splitPct*18;
     reasons.push(`${atHome?"Home":"Road"} record is ${split}.`);
   }
-  const last = winPct(team.l10);
+  const recent = team.l10 || team.l5;
+  const last = winPct(recent);
   if(last!=null){
     score += last*16;
-    reasons.push(`Last 10 is ${team.l10}.`);
+    reasons.push(`${team.l10?"Last 10":"Last 5"} is ${recent}.`);
   }
   if(team.pf!=null && opp.pa!=null){
     score += (team.pf - opp.pa);
@@ -766,7 +925,7 @@ function rankLeg(l){
 
   const mark = seasonNumber(l.avg);
   const lineNo = seasonNumber(l.line);
-  const perGame = /PPG|per game/i.test(l.avg||"");
+  const perGame = /PPG|YPG|per game/i.test(l.avg||"");
   if(l.kind && l.kind.startsWith("Player") && perGame && mark!=null && lineNo!=null){
     const cushion = mark-lineNo;
     score += cushion*3;
@@ -815,6 +974,7 @@ function rankLeg(l){
 }
 function rankedOpenLegs(){
   return allLegs()
+    .filter(item => state.sport==="all" || gameOf(item.leg).sport===state.sport)
     .map(item => ({...item, rank: rankLeg(item.leg)}))
     .filter(item => item.rank.open)
     .sort((a,b) => b.rank.score - a.rank.score);
@@ -856,8 +1016,10 @@ function paintTour(scroll){
   $("keys").classList.toggle("open", state.keys);
   $("keysBtn").setAttribute("aria-pressed", state.keys);
   document.querySelectorAll("#phase [data-phase]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.phase===state.phase));
-  const notes = {a:"War Room keeps tickets, legs, and leg details side by side.", b:"Slip Theater puts each ticket on a card you can flip for the stake.", c:"Arena Pulse puts each leg on the map. Tap a node to open it."};
-  $("layoutNote").textContent = notes[state.concept];
+  const notes = {a:"War Room is good for reading tickets, legs, and leg details side by side.", b:"Slip Theater is good for following one parlay as a card you can flip.", c:"Arena Pulse is good for seeing each leg on a map. Tap a node to open it."};
+  if(state.view==="options") $("layoutNote").textContent = "No layout is selected yet. Compare the three options, then open one to try it.";
+  else if(state.view==="compare") $("layoutNote").textContent = "Compare shows the same ticket in all three layouts. None is marked as the choice.";
+  else $("layoutNote").textContent = notes[state.concept];
   const open = openLegs();
   const next = watchLeg();
   const t = ticket();
@@ -897,26 +1059,94 @@ function setPhase(phase){
   draw();
 }
 
+function openLayout(concept){
+  state.view = "layout";
+  state.concept = concept;
+  state.zoom = null;
+  let skipped = false;
+  try{ skipped = sessionStorage.getItem("gdh-tour")==="skip"; }catch(e){}
+  if(!skipped && !state.tour.started){
+    state.tour.open = true;
+    state.tour.step = 0;
+    state.tour.started = true;
+  }
+  draw();
+}
+function renderCompare(){
+  const t = ticket();
+  const h = health(t);
+  const shown = visibleLegs(t.legs);
+  $("compareLead").textContent = `${t.name} is shown three ways. ${h.hit}/${h.total} legs have hit. Pick another ticket below, then open any layout. None of these is marked as the choice.`;
+  renderTickets($("compareTickets"));
+  const rows = shown.map(l => `<li>${l.line} · ${l.need}</li>`).join("");
+  $("compareGrid").innerHTML = `
+    <article class="compare-card">
+      <div class="kicker">Option 1</div>
+      <h3>War Room</h3>
+      <p class="good">Good for reading every ticket, leg, and detail at once.</p>
+      <p>This ticket would sit beside its legs and the selected leg’s intel.</p>
+      <ul>${rows}</ul>
+      <button class="ghost" type="button" data-open="a">Open War Room</button>
+    </article>
+    <article class="compare-card">
+      <div class="kicker">Option 2</div>
+      <h3>Slip Theater</h3>
+      <p class="good">Good for following one parlay as a card you can flip.</p>
+      <p>This ticket would be one slip. The back would show the sample stake, with no new odds added.</p>
+      <ul>${rows}</ul>
+      <button class="ghost" type="button" data-open="b">Open Slip Theater</button>
+    </article>
+    <article class="compare-card">
+      <div class="kicker">Option 3</div>
+      <h3>Arena Pulse</h3>
+      <p class="good">Good for seeing the whole ticket as a map.</p>
+      <p>Each line below would be a node around the ticket center.</p>
+      <ul>${rows}</ul>
+      <button class="ghost" type="button" data-open="c">Open Arena Pulse</button>
+    </article>`;
+}
+
 function draw(){
+  ensureTicket();
   document.body.dataset.concept = state.concept;
-  document.querySelectorAll("#concepts button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.concept===state.concept));
+  document.body.dataset.view = state.view;
+  document.querySelectorAll("#concepts button").forEach(b=>{
+    const on = b.dataset.view ? b.dataset.view===state.view : (state.view==="layout" && b.dataset.concept===state.concept);
+    b.setAttribute("aria-pressed", on);
+  });
+  document.querySelectorAll("#sports [data-sport]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.sport===state.sport));
+  $("nflNote").hidden = state.sport!=="NFL" && state.sport!=="all";
   $("sim").setAttribute("aria-pressed", state.sim);
   $("sim").textContent = state.sim ? "Demo ticks on" : "Demo ticks off";
   $("motion").setAttribute("aria-pressed", state.motion);
   $("motion").textContent = state.motion ? "Effects on" : "Effects off";
   $("clock").textContent = state.sim ? "Demo clock running on snapshot" : "Frozen snapshot";
   renderBest();
-  if(state.concept==="a") renderA();
-  if(state.concept==="b") renderB();
-  if(state.concept==="c") renderC();
+  if(state.view==="compare") renderCompare();
+  if(state.view==="layout"){
+    if(state.concept==="a") renderA();
+    if(state.concept==="b") renderB();
+    if(state.concept==="c") renderC();
+  }
   paintTour(false);
 }
 
 document.addEventListener("click", e=>{
+  const viewBtn=e.target.closest("[data-view]");
+  if(viewBtn && (viewBtn.closest("#concepts") || viewBtn.closest("#options") || viewBtn.closest("#compare"))){
+    state.view = viewBtn.dataset.view;
+    if(state.view!=="layout") state.tour.open = false;
+    draw();
+    return;
+  }
+  const open=e.target.closest("[data-open]");
+  if(open){ openLayout(open.dataset.open); return; }
+  const sport=e.target.closest("#sports [data-sport]");
+  if(sport){ state.sport = sport.dataset.sport; state.zoom=null; draw(); return; }
   const c=e.target.closest("#concepts [data-concept]");
-  if(c){ state.concept=c.dataset.concept; state.zoom=null; draw(); return; }
+  if(c){ openLayout(c.dataset.concept); return; }
   const best=e.target.closest("[data-best-leg]");
-  if(best){ state.ticket=best.dataset.bestTicket; state.leg=best.dataset.bestLeg; state.flipped=false; state.zoom=null; draw(); return; }
+  if(best){ state.ticket=best.dataset.bestTicket; state.leg=best.dataset.bestLeg; state.flipped=false; state.zoom=null; if(state.view!=="layout") openLayout(state.concept); else draw(); return; }
   const t=e.target.closest("[data-ticket]");
   if(t){ state.ticket=t.dataset.ticket; state.leg=ticket().legs[0].id; state.flipped=false; state.zoom=null; draw(); return; }
   const l=e.target.closest("[data-leg]");
@@ -945,6 +1175,7 @@ $("guideNext").onclick=()=>{
 try{
   if(sessionStorage.getItem("gdh-tour")==="skip") state.tour.open=false;
 }catch(e){}
+$("guide").hidden = true;
 $("guideSkip").addEventListener("click", ()=>{ try{ sessionStorage.setItem("gdh-tour","skip"); }catch(e){} });
 
 function tick(){

@@ -4,7 +4,7 @@ An editable single-page NBA and NHL scoreboard snapshot. Open `index.html` in a 
 
 ## Tracker concepts
 
-Open `tracker-examples/index.html` to compare three interactive sports-tracker layouts. Each one is built on the same snapshot and shows sample parlay tickets, live leg progress, and the game details needed to follow a slip. A skippable walkthrough covers what to check before the game and what to watch once games are on. Best legs to build from ranks open sample legs from the snapshot stats. The snapshot has no sportsbook odds, and the ranking is not betting advice. These tickets are demo tracking data, not betting advice. Scores still come from the static snapshot; the demo clock only animates sample legs.
+Open `tracker-examples/index.html` to compare three interactive sports-tracker layouts: War Room, Slip Theater, and Arena Pulse. The page presents them as options, says what each layout is good for, and lets two people switch or compare without picking a winner. NBA and NHL tickets use the Dec 29–30 snapshot. NFL uses a labeled sample slate because that snapshot has no NFL games. A skippable walkthrough covers what to check before the game and what to watch once games are on. Best legs to build from ranks open sample legs from the stats on the board. The board has no sportsbook odds, and the ranking is not betting advice. These tickets are demo tracking data, not betting advice. Scores still come from the static snapshot and the sample NFL slate; the demo clock only animates sample legs.
 
 ## Android app
 
