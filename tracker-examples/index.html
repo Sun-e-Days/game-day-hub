@@ -60,6 +60,32 @@ a{color:var(--ice)}
 .stat{background:#00000033;border:1px solid var(--line);border-radius:12px;padding:10px}
 .stat b{display:block;font:400 1.4rem/1 Bebas Neue,sans-serif;letter-spacing:.04em}
 .need{font:400 2.4rem/1 Bebas Neue,sans-serif;color:var(--gold);text-shadow:0 0 18px #f5c54266}
+.marks,.matchup{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.marks{margin-top:8px}
+.matchup{margin:8px 0 2px}
+.sport,.mark{display:inline-grid;place-items:center;flex:none;border:2px solid #ffffff66;box-shadow:0 0 0 1px #0008}
+.sport{width:26px;height:26px;border-radius:8px;background:#1a2233}
+.mark{width:28px;height:28px;border-radius:50%}
+.sport svg,.mark svg{width:16px;height:16px;display:block}
+.mark.pick{box-shadow:0 0 0 2px var(--gold),0 0 10px #f5c54266}
+.sportlab,.sidelab{font:700 11px/1 Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.sidelab{color:var(--mut)}
+.matchup .at{color:var(--mut);font-size:12px}
+.intelhead{display:grid;gap:6px;margin-bottom:8px}
+.intelhead .who{min-width:0}
+.intelhead b{display:block;font:400 1.35rem/1.05 Bebas Neue,sans-serif;letter-spacing:.04em}
+.deck .marks{margin:0 0 0 6px}
+.deck button{display:inline-flex;align-items:center;gap:6px}
+.node .marks,.node .matchup{justify-content:center;margin-top:4px;gap:3px}
+.node .sport,.node .mark{width:20px;height:20px;border-width:1px}
+.node .sport{border-radius:6px}
+.node .sport svg,.node .mark svg{width:12px;height:12px}
+.node .at{display:none}
+.node .sportlab,.node .sidelab{font-size:9px;letter-spacing:.04em}
+.node .matchup{gap:2px}
+.node .matchup.compact{flex-direction:column;align-items:center;gap:3px}
+.node .pair{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:nowrap}
+.node b{display:block;margin-top:4px}
 .flash{animation:pop .45s ease}
 @keyframes pop{0%{transform:scale(.96);filter:brightness(1.8)}100%{transform:none;filter:none}}
 .pulse{animation:pulse 1.4s ease-in-out infinite}
@@ -92,7 +118,7 @@ body[data-concept=b] .only-a,body[data-concept=b] .only-c{display:none}
 .stamp.miss{border-color:var(--hot)}
 .foil{height:10px;border-radius:99px;margin:10px 0;background:linear-gradient(90deg,#f5c542,#fff3,#5ce1ff,#f5c542);background-size:200% 100%;animation:foil 2.8s linear infinite}
 @keyframes foil{to{background-position:200% 0}}
-.deck{display:flex;gap:8px;overflow:auto;padding-bottom:6px}
+.deck{display:flex;flex-wrap:wrap;gap:8px;overflow:visible;padding-bottom:6px}
 .deck button{flex:none}
 .deck:after{content:none}
 .deck.more:after{content:"Swipe for more slips";align-self:center;color:var(--mut);font-size:12px;white-space:nowrap;padding-right:8px}
@@ -104,7 +130,13 @@ body[data-concept=c] .only-a,body[data-concept=c] .only-b{display:none}
   radial-gradient(circle at 50% 50%,#132033,#07090f 62%);
   border:1px solid var(--line)}
 .core{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;display:grid;place-items:center;text-align:center;background:radial-gradient(circle,#1d2b22,#0b120e);border:2px solid var(--live);box-shadow:0 0 40px #3dff9a55, inset 0 0 30px #3dff9a22;z-index:2}
-@media (max-width:520px){.core{width:112px;height:112px;margin:-56px 0 0 -56px}.core b{font-size:1.8rem}}
+@media (max-width:520px){
+  .core{width:92px;height:92px;margin:-46px 0 0 -46px}
+  .core b{font-size:1.6rem}
+  .node{padding:6px}
+  .node b{font-size:12px;line-height:1.1;margin-top:2px}
+  .node small{font-size:10px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 .core b{font:400 2.4rem/1 Bebas Neue,sans-serif}
 .orbit{position:absolute;border:1px dashed #ffffff22;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
 .node{position:absolute;width:118px;padding:8px;background:#0c1220ee;z-index:3}
@@ -122,8 +154,10 @@ body[data-concept=c] .only-a,body[data-concept=c] .only-b{display:none}
   body[data-concept=a] .board,body[data-concept=c] .board{grid-template-columns:1fr}
   .brand h1{font-size:2.1rem}
   .arena{min-height:580px}
-  .node{width:90px;font-size:12px}
+  .node{width:96px;font-size:11px}
+  .arena{min-height:620px}
   .deck{flex-wrap:wrap;overflow:visible}
+  .deck button{width:100%;justify-content:flex-start;flex-wrap:wrap;border-radius:16px;white-space:normal}
   .deck:after{display:none}
   .switch{width:100%}
   .switch button{flex:1 1 140px}
@@ -325,12 +359,64 @@ function toast(msg){
   clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"), 1800);
 }
 
+function teamOf(game, code){
+  if(game && game.sport==="NHL" && code==="BOS") return TEAMS.BOSNHL;
+  return TEAMS[code];
+}
+function sportIcon(sport){
+  const ball = sport==="NHL"
+    ? `<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13" rx="8" ry="4.2" fill="#d7dde8"/><ellipse cx="12" cy="11.2" rx="8" ry="4.2" fill="#f4f7fb"/><path d="M7 11.2h10" stroke="#8b95a8" stroke-width="1.2"/></svg>`
+    : `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="#e87722"/><path d="M12 3.8v16.4M3.8 12h16.4M6.2 6.4c2.4 2.2 2.4 9 0 11.2M17.8 6.4c-2.4 2.2-2.4 9 0 11.2" fill="none" stroke="#5a2a0c" stroke-width="1.3"/></svg>`;
+  return `<span class="sport" title="${sport}">${ball}</span><span class="sportlab">${sport}</span>`;
+}
+const MARKS = {
+  SAS:`<path d="M7 16c2-6 8-6 10 0" fill="none" stroke="#1b1f24" stroke-width="1.6"/><path d="M8 16h8M12 8v4" stroke="#1b1f24" stroke-width="1.6"/><circle cx="12" cy="7" r="1.4" fill="#1b1f24"/>`,
+  MEM:`<circle cx="12" cy="13" r="5.2" fill="#f2c14e"/><circle cx="8.2" cy="8.4" r="2" fill="#f2c14e"/><circle cx="15.8" cy="8.4" r="2" fill="#f2c14e"/><circle cx="10.2" cy="12.4" r=".8" fill="#1b1f24"/><circle cx="13.8" cy="12.4" r=".8" fill="#1b1f24"/>`,
+  OKC:`<path d="M13.2 3.5 7 13h4.2L10.4 20.5 17 10.6h-4.1z" fill="#f0c14a"/>`,
+  MIL:`<path d="M6 16c0-5 2.4-8 6-8s6 3 6 8" fill="none" stroke="#f4f1e8" stroke-width="1.5"/><path d="M8 9.2 6.2 5.5M16 9.2 17.8 5.5M9.4 8.2 8.2 4.8M14.6 8.2 15.8 4.8" stroke="#f4f1e8" stroke-width="1.4"/>`,
+  MIA:`<path d="M12 20c4-2.2 5.4-5.4 4.2-8.2C15.4 14 14 14.4 12.6 13 14.8 10.2 14 6.4 12 4c-2 2.4-2.8 6.2-.6 9C10 14.4 8.6 14 7.8 11.8 6.6 14.6 8 17.8 12 20z" fill="#f7c948"/>`,
+  DAL:`<path d="M5 15.5c2.4-1 3.2-4.6 3-7.2 2.2 1.4 4.2 1.2 6.2-.2.4 2.8 1.6 5.4 4.3 6.6-2.2.4-3.6 1.6-4.2 3.3H8.8C8 16.6 6.6 15.8 5 15.5z" fill="#d6e4f5"/>`,
+  LAL:`<path d="M8 6h3.2v9.2H16V18H8z" fill="#fdb927"/>`,
+  HOU:`<path d="M12 3.5 16.5 14H7.5z" fill="#f4f1e8"/><path d="M9.2 14h5.6L12 20.2z" fill="#c4ced4"/><circle cx="12" cy="10.2" r="1.3" fill="#ba0c2f"/>`,
+  BOS:`<path d="M12 5.2c1.6 0 2.6 1.4 2.2 2.8 1.6-.2 3 1 2.8 2.6-.2 1.4-1.6 2.2-2.8 1.8.8 1.4.2 3.2-1.2 3.6v2.2h-2V16c-1.4-.4-2-2.2-1.2-3.6-1.2.4-2.6-.4-2.8-1.8-.2-1.6 1.2-2.8 2.8-2.6C9.4 6.6 10.4 5.2 12 5.2z" fill="#f4f1e8"/>`,
+  CHI:`<path d="M5.5 9.5c1.4-2.4 3.2-2 4.2-.4M18.5 9.5c-1.4-2.4-3.2-2-4.2-.4" fill="none" stroke="#f4f1e8" stroke-width="1.6"/><circle cx="12" cy="13.2" r="4.4" fill="#f4f1e8"/><circle cx="10.4" cy="12.6" r=".7" fill="#ce1141"/><circle cx="13.6" cy="12.6" r=".7" fill="#ce1141"/>`,
+  IND:`<circle cx="12" cy="12" r="6.2" fill="none" stroke="#fdbb30" stroke-width="1.8"/><path d="M12 6.2v11.6M6.2 12h11.6" stroke="#fdbb30" stroke-width="1.4"/>`,
+  LAC:`<path d="M4.5 15.5h15l-2.2-3.2H7.2z" fill="#f4f1e8"/><path d="M12 6.2v6.2M8.4 12.4 12 6.2l3.6 6.2" fill="none" stroke="#f4f1e8" stroke-width="1.4"/>`,
+  CHA:`<ellipse cx="12" cy="13" rx="5.4" ry="3.4" fill="#f2c14e"/><path d="M7 11.2 4.8 8.4M17 11.2 19.2 8.4M12 9.4V6.4" stroke="#f2c14e" stroke-width="1.4"/><circle cx="10.2" cy="12.6" r=".7" fill="#1d1160"/><circle cx="13.8" cy="12.6" r=".7" fill="#1d1160"/>`,
+  ORL:`<path d="M12 4.2 13.5 9H18l-3.6 2.8 1.4 4.8L12 13.8 8.2 16.6l1.4-4.8L6 9h4.5z" fill="#c4ced4"/>`,
+  EDM:`<path d="M12 4.4c3.4 4.2 5.2 6.8 5.2 9.2A5.2 5.2 0 0 1 6.8 13.6C6.8 11.2 8.6 8.6 12 4.4z" fill="#f4f1e8"/>`,
+  BOSNHL:`<circle cx="12" cy="13" r="5" fill="#ffb81c"/><circle cx="8.4" cy="8.6" r="1.8" fill="#ffb81c"/><circle cx="15.6" cy="8.6" r="1.8" fill="#ffb81c"/>`,
+  CAR:`<path d="M12 5.2c3.8 0 6.4 2.4 6.4 5.2 0 1.6-1 2.6-2.4 2.6-1.2 0-2-.8-2-1.8 0 2.2-1.6 3.8-3.8 3.8-2.6 0-4.6-2-4.6-4.6 0-3 2.6-5.2 6.4-5.2z" fill="#f4f1e8"/>`,
+  PIT:`<ellipse cx="12" cy="13.2" rx="4.2" ry="5.4" fill="#f4f1e8"/><circle cx="12" cy="8.2" r="2.6" fill="#f4f1e8"/><circle cx="11" cy="8" r=".6" fill="#111"/><circle cx="13" cy="8" r=".6" fill="#111"/><path d="M10.4 14.2h3.2" stroke="#f5c542" stroke-width="1.2"/>`
+};
+function teamIcon(game, code, pick){
+  const team = teamOf(game, code) || {name:code, color:"#333"};
+  const key = game && game.sport==="NHL" && code==="BOS" ? "BOSNHL" : code;
+  const art = MARKS[key] || `<text x="12" y="15" text-anchor="middle" font-size="8" fill="#fff">${code}</text>`;
+  return `<span class="mark ${pick===code?"pick":""}" title="${team.name}" style="background:${team.color}"><svg viewBox="0 0 24 24" aria-hidden="true">${art}</svg></span><span class="sidelab">${code}</span>`;
+}
+function matchupHTML(game, pick, compact){
+  const away = teamOf(game, game.away), home = teamOf(game, game.home);
+  const teams = `${teamIcon(game, game.away, pick)}<span class="at">at</span>${teamIcon(game, game.home, pick)}`;
+  const body = compact ? `${sportIcon(game.sport)}<span class="pair">${teams}</span>` : `${sportIcon(game.sport)}${teams}`;
+  return `<span class="matchup${compact?" compact":""}" aria-label="${game.sport}, ${away.name} at ${home.name}">${body}</span>`;
+}
+function ticketMarks(t){
+  const seen = new Set();
+  return `<span class="marks">${t.legs.map(l=>{
+    if(seen.has(l.game)) return "";
+    seen.add(l.game);
+    return matchupHTML(gameOf(l), l.side);
+  }).join("")}</span>`;
+}
+
 function intelHTML(l){
-  const g = gameOf(l), team = TEAMS[l.side] || TEAMS[g.home];
+  const g = gameOf(l), team = teamOf(g, l.side) || teamOf(g, g.home);
   const corr = legs().filter(x => x.game===l.game && x.id!==l.id).map(x => x.line);
   const current = l.currentLabel || (l.unit ? `${l.current ?? 0} ${l.unit}` : "—");
   return `
     <div class="row">${statusPill(l.status)}<span class="kicker">${g.sport} · ${g.status}</span></div>
+    <div class="intelhead">${matchupHTML(g, l.side)}<div class="who"><b>${teamOf(g, g.away).name} at ${teamOf(g, g.home).name}</b><span class="kicker">${g.score} · pick ${team.name}</span></div></div>
     <div class="need">${l.need}</div>
     <p style="margin:0;color:var(--mut)">${l.player} · ${l.line}</p>
     <div class="statgrid">
@@ -357,6 +443,7 @@ function renderTickets(el){
     const tone = h.dead?"miss":h.cashed?"hit":h.live?"live":"pending";
     return `<button class="ticket ${t.id===state.ticket?"on":""}" data-ticket="${t.id}">
       <div class="row"><b>${t.name}</b>${statusPill(tone)}</div>
+      ${ticketMarks(t)}
       <div class="row" style="margin-top:6px"><span class="kicker">${h.hit}/${h.total} legs hit · ${h.live} live</span><span class="money">${t.odds}</span></div>
       <div class="bar"><i style="width:${(h.hit/h.total)*100}%"></i></div>
     </button>`;
@@ -369,6 +456,7 @@ function renderLegs(el){
     return `<button class="leg ${l.id===state.leg?"on":""} ${l.status==="live"&&state.motion?"pulse":""}" data-leg="${l.id}">
       <div class="row">${ring(p,l.status)}<div style="flex:1">
         <div class="row"><b>${l.line}</b>${statusPill(l.status)}</div>
+        ${matchupHTML(g, l.side)}
         <div class="kicker">${g.label} · ${g.status} · ${g.score}</div>
         <div class="bar"><i style="width:${p*100}%"></i></div>
         <div class="row" style="margin-top:6px"><span>${l.need}</span><span class="money">${currentText(l)}</span></div>
@@ -388,22 +476,24 @@ function renderA(){
 }
 
 function renderB(){
-  $("deckB").innerHTML = TICKETS.map(t=>`<button class="ghost ${t.id===state.ticket?"on":""}" data-ticket="${t.id}" aria-pressed="${t.id===state.ticket}">${t.name}</button>`).join("");
+  $("deckB").innerHTML = TICKETS.map(t=>`<button class="ghost ${t.id===state.ticket?"on":""}" data-ticket="${t.id}" aria-pressed="${t.id===state.ticket}">${t.name}${ticketMarks(t)}</button>`).join("");
   $("deckB").classList.toggle("more", $("deckB").scrollWidth > $("deckB").clientWidth + 4);
   const t=ticket(), h=health(t);
   $("slipB").classList.toggle("flip", state.flipped);
   $("faceB").innerHTML = `
     <div class="row"><div class="kicker">Sample slip</div>${statusPill(h.dead?"miss":h.cashed?"hit":h.live?"live":"pending")}</div>
     <h2 style="font:400 2.2rem/1 Bebas Neue,sans-serif;margin:8px 0">${t.name}</h2>
+    ${ticketMarks(t)}
     <div class="foil"></div>
     <div class="row"><span>${t.legs.length}-leg parlay</span><span class="money">${t.odds}</span></div>
     ${t.legs.map(l=>`<button class="stamp ${l.status} ${l.id===state.leg?"on":""}" data-leg="${l.id}">
-      ${ring(pct(l), l.status)}<div style="flex:1"><div class="row"><b>${l.line}</b>${statusPill(l.status)}</div><div class="kicker">${l.need} · ${gameOf(l).label}</div></div>
+      ${ring(pct(l), l.status)}<div style="flex:1"><div class="row"><b>${l.line}</b>${statusPill(l.status)}</div>${matchupHTML(gameOf(l), l.side)}<div class="kicker">${l.need} · ${gameOf(l).label}</div></div>
     </button>`).join("")}
   `;
   $("backB").innerHTML = `
     <div class="kicker">Ticket back</div>
     <h2 style="font:400 2.2rem/1 Bebas Neue,sans-serif;margin:8px 0">Payout card</h2>
+    ${ticketMarks(t)}
     <div class="statgrid">
       <div class="stat"><span class="kicker">Stake</span><b>$${t.stake}</b></div>
       <div class="stat"><span class="kicker">To win</span><b>$${t.toWin}</b></div>
@@ -429,26 +519,57 @@ function renderC(){
   $("coreC").innerHTML = `<div><div class="kicker">${h.cashed?"Cashed":h.dead?"Dead":"Alive"}</div><b>${h.hit}/${h.total}</b><div class="kicker">legs hit</div></div>`;
   const rect = arena.getBoundingClientRect();
   const cx = rect.width/2, cy = rect.height/2;
-  const nodeW = rect.width < 520 ? 90 : 118;
-  const nodeH = 100;
-  const coreR = rect.width < 520 ? 56 : 75;
-  const maxR = Math.min(cx, cy) - Math.max(nodeW, nodeH)/2 - 18;
-  const minR = coreR + nodeH/2 + 12;
-  const radius = Math.max(minR, Math.min(maxR, Math.min(cx, cy) * 0.78));
+  const narrow = rect.width < 520;
+  const nodeW = narrow ? 102 : 136;
+  const coreR = narrow ? 46 : 75;
   arena.querySelectorAll(".node").forEach(n=>n.remove());
-  const svg = $("beamC");
-  svg.setAttribute("viewBox", `0 0 ${rect.width} ${rect.height}`);
-  svg.innerHTML = "";
-  legs().forEach((l,i)=>{
-    const [x,y] = polar(i, legs().length, radius, cx, cy);
+  const nodes = legs().map(l=>{
     const n=document.createElement("button");
     n.className = `node ${l.id===state.leg?"on":""}`;
     n.style.width = nodeW+"px";
-    n.style.left = (x-nodeW/2)+"px"; n.style.top=(y-nodeH/2)+"px";
+    n.style.left = "0px"; n.style.top = "0px";
     n.dataset.leg=l.id;
-    n.innerHTML = `<b>${l.side}</b><small>${l.line}</small><small>${l.status} · ${l.need}</small>`;
+    n.innerHTML = `${matchupHTML(gameOf(l), l.side, true)}<b>${gameOf(l).away} at ${gameOf(l).home}</b><small>${l.line}</small><small>${l.status} · ${l.need}</small>`;
     n.onclick = ev => { ev.stopPropagation(); state.leg=l.id; state.zoom=l.id; draw(); };
     arena.appendChild(n);
+    return n;
+  });
+  const nodeH = Math.max(narrow ? 96 : 120, ...nodes.map(n=>n.offsetHeight));
+  const maxRX = cx - nodeW/2 - 8;
+  const maxRY = cy - nodeH/2 - 8;
+  const minRX = coreR + nodeW/2 + 10;
+  const minRY = coreR + nodeH/2 + 10;
+  const rx = Math.max(8, Math.min(maxRX, Math.max(minRX, Math.min(cx, cy) * 0.72)));
+  const ry = Math.max(8, Math.min(maxRY, Math.max(minRY, Math.min(cx, cy) * 0.78)));
+  const svg = $("beamC");
+  svg.setAttribute("viewBox", `0 0 ${rect.width} ${rect.height}`);
+  svg.innerHTML = "";
+  nodes.forEach((n,i)=>{
+    const l = legs()[i];
+    const a = (-Math.PI/2) + (i/nodes.length)*Math.PI*2;
+    const x = cx + Math.cos(a)*rx, y = cy + Math.sin(a)*ry;
+    n.style.left = (x-nodeW/2)+"px"; n.style.top=(y-n.offsetHeight/2)+"px";
+  });
+  const coreBox = $("coreC").getBoundingClientRect();
+  const arenaBox = arena.getBoundingClientRect();
+  nodes.forEach(n=>{
+    for(let step=0; step<48; step++){
+      const r = n.getBoundingClientRect();
+      const clear = r.right < coreBox.left-8 || r.left > coreBox.right+8 || r.bottom < coreBox.top-8 || r.top > coreBox.bottom+8;
+      if(clear) break;
+      const dx = (r.left+r.right)/2 - (coreBox.left+coreBox.right)/2;
+      const dy = (r.top+r.bottom)/2 - (coreBox.top+coreBox.bottom)/2;
+      const len = Math.hypot(dx, dy) || 1;
+      const left = n.offsetLeft + dx/len*4;
+      const top = n.offsetTop + dy/len*4;
+      if(left < 4 || top < 4 || left + n.offsetWidth > arenaBox.width-4 || top + n.offsetHeight > arenaBox.height-4) break;
+      n.style.left = left+"px";
+      n.style.top = top+"px";
+    }
+  });
+  nodes.forEach((n,i)=>{
+    const l = legs()[i];
+    const x = n.offsetLeft + n.offsetWidth/2, y = n.offsetTop + n.offsetHeight/2;
     const line=document.createElementNS("http://www.w3.org/2000/svg","line");
     line.setAttribute("x1",cx); line.setAttribute("y1",cy); line.setAttribute("x2",x); line.setAttribute("y2",y);
     line.setAttribute("stroke", l.status==="hit"?"#f5c542": l.status==="live"?"#3dff9a":"#5ce1ff");
@@ -459,7 +580,7 @@ function renderC(){
   arena.classList.toggle("zoomed", !!state.zoom);
   if(state.zoom){
     const l=leg(), g=gameOf(l);
-    $("zoomC").innerHTML = `<div class="row"><div><div class="kicker">${g.label}</div><h2>${l.line}</h2></div><button class="ghost" id="unzoom" type="button">Back to map</button></div>${intelHTML(l)}`;
+    $("zoomC").innerHTML = `<div class="row"><div><div class="kicker">${g.label}</div>${matchupHTML(g, l.side)}<h2>${l.line}</h2></div><button class="ghost" id="unzoom" type="button">Back to map</button></div>${intelHTML(l)}`;
     $("unzoom").onclick = ()=>{ state.zoom=null; draw(); };
   }
 }
