@@ -4,7 +4,7 @@ An editable single-page NBA and NHL scoreboard snapshot. Open `index.html` in a 
 
 ## Tracker concepts
 
-Open `tracker-examples/index.html` to compare three interactive sports-tracker layouts. Each one is built on the same snapshot and shows sample parlay tickets, live leg progress, and the game details needed to follow a slip. These tickets are demo tracking data, not betting advice. Scores still come from the static snapshot; the demo clock only animates sample legs.
+Open `tracker-examples/index.html` to compare three interactive sports-tracker layouts. Each one is built on the same snapshot and shows sample parlay tickets, live leg progress, and the game details needed to follow a slip. A skippable walkthrough covers what to check before the game and what to watch once games are on. These tickets are demo tracking data, not betting advice. Scores still come from the static snapshot; the demo clock only animates sample legs.
 
 ## Working with your AI
 

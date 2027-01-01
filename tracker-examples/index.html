@@ -135,7 +135,7 @@ body[data-concept=c] .only-a,body[data-concept=c] .only-b{display:none}
   .core b{font-size:1.6rem}
   .node{padding:6px}
   .node b{font-size:12px;line-height:1.1;margin-top:2px}
-  .node small{font-size:10px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .node small{font-size:11px;line-height:1.3;white-space:normal;overflow:visible;text-overflow:unset}
 }
 .core b{font:400 2.4rem/1 Bebas Neue,sans-serif}
 .orbit{position:absolute;border:1px dashed #ffffff22;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
@@ -162,6 +162,32 @@ body[data-concept=c] .only-a,body[data-concept=c] .only-b{display:none}
   .switch{width:100%}
   .switch button{flex:1 1 140px}
 }
+.guide,.now,.keys{border:1px solid var(--line);background:linear-gradient(180deg,#171c28ee,#0d1118ee);border-radius:20px;padding:14px;margin:0 0 14px}
+.guide{border-color:#f5c54266;box-shadow:0 0 28px #f5c54222;background:#121722}
+.guide h2,.now h2,.keys h2{font:400 1.45rem/1 Bebas Neue,sans-serif;letter-spacing:.04em;margin:0}
+.guide p,.now p,.keys p{margin:8px 0 0;color:var(--ink)}
+.guide .steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.guide .steps span{width:10px;height:10px;border-radius:50%;background:#ffffff22}
+.guide .steps span.on{background:var(--gold);box-shadow:0 0 10px #f5c54288}
+.guide-actions,.phase,.now-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.guide-actions button,.phase button,.now-actions button{min-height:44px}
+.phase button[aria-pressed=true]{background:var(--gold);color:#140e02;border-color:var(--gold);font-weight:700}
+.now{display:grid;gap:6px}
+.now b{color:var(--gold)}
+.keys{display:none}
+.keys.open{display:block}
+.keys dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.keys div{background:#00000033;border:1px solid var(--line);border-radius:12px;padding:10px}
+.keys dt{color:var(--gold);font-weight:700}
+.keys dd{margin:4px 0 0;color:var(--mut)}
+.hint{color:var(--mut);font-size:13px;margin:-4px 0 10px}
+.tour-target{outline:2px solid var(--gold);outline-offset:3px;box-shadow:0 0 0 6px #f5c54233;border-radius:16px;position:relative;z-index:3}
+.layout-note{color:var(--mut);font-size:13px;margin:8px 0 0}
+@media (max-width:520px){
+  .keys dl{grid-template-columns:1fr}
+  .guide,.now,.keys{padding:12px}
+  .arena{min-height:740px}
+}
 @media (prefers-reduced-motion:reduce){
   *,*:before{animation:none!important;transition:none!important}
   .scan,.radar{display:none}
@@ -175,46 +201,87 @@ body[data-concept=c] .only-a,body[data-concept=c] .only-b{display:none}
   <div class="top">
     <div class="brand">
       <h1>GAME DAY TRACKER</h1>
-      <p>Three ways to turn the hub into a leg-and-parlay board. Every ticket below is sample tracking data built on the Dec 29–30 snapshot.</p>
+      <p>Review your tickets before tip, then follow what still needs to hit once games are on. Sample tracking data from the Dec 29–30 snapshot.</p>
     </div>
     <div>
       <div class="banner">Snapshot · not a live feed</div>
       <div class="switch" style="margin-top:10px" id="concepts">
-        <button type="button" data-concept="a" aria-pressed="true">A · War Room</button>
-        <button type="button" data-concept="b" aria-pressed="false">B · Slip Theater</button>
-        <button type="button" data-concept="c" aria-pressed="false">C · Arena Pulse</button>
+        <button type="button" data-concept="a" aria-pressed="true">War Room</button>
+        <button type="button" data-concept="b" aria-pressed="false">Slip Theater</button>
+        <button type="button" data-concept="c" aria-pressed="false">Arena Pulse</button>
       </div>
+      <p class="layout-note" id="layoutNote">War Room keeps tickets, legs, and leg details side by side.</p>
     </div>
   </div>
-  <div class="meta">
-    <button class="ghost" id="sim" type="button" aria-pressed="true">Demo ticks on</button>
-    <button class="ghost" id="motion" type="button" aria-pressed="true">Effects on</button>
-    <a class="chip" href="../index.html">Open original hub</a>
-    <span class="chip" id="clock">Snapshot clock</span>
+  <div class="phase" id="phase" role="group" aria-label="Game timing">
+    <button class="ghost" type="button" data-phase="before" aria-pressed="true">Before the game</button>
+    <button class="ghost" type="button" data-phase="during" aria-pressed="false">During the game</button>
   </div>
+  <div class="meta">
+    <button class="ghost" id="sim" type="button" aria-pressed="false">Demo ticks off</button>
+    <button class="ghost" id="motion" type="button" aria-pressed="true">Effects on</button>
+    <button class="ghost" id="replay" type="button">Walk me through</button>
+    <button class="ghost" id="keysBtn" type="button" aria-pressed="false">What the numbers mean</button>
+    <a class="chip" href="../index.html">Open original hub</a>
+    <span class="chip" id="clock">Frozen snapshot</span>
+  </div>
+  <section class="guide" id="guide" aria-live="polite">
+    <div class="kicker" id="guideKicker">Walkthrough · before the game</div>
+    <h2 id="guideTitle">Pick a ticket</h2>
+    <p id="guideBody">Start with one parlay. Tap a ticket to review every leg on it.</p>
+    <div class="steps" id="guideSteps" aria-hidden="true"></div>
+    <div class="guide-actions">
+      <button class="ghost" id="guideBack" type="button">Back</button>
+      <button class="ghost" id="guideNext" type="button">Next</button>
+      <button class="ghost" id="guideSkip" type="button">Skip walkthrough</button>
+    </div>
+  </section>
+  <section class="now" id="now">
+    <div class="kicker" id="nowKicker">Before the game</div>
+    <h2 id="nowTitle">Get set before tip</h2>
+    <p id="nowBody">Pick a ticket, open each leg, and check the numbers, injuries, and records.</p>
+  </section>
+  <section class="keys" id="keys">
+    <div class="kicker">Quick guide</div>
+    <h2>What the numbers mean</h2>
+    <dl>
+      <div><dt>Progress ring</dt><dd>How close this leg is to hitting. A full gold ring means it already cashed.</dd></div>
+      <div><dt>Needs</dt><dd>What still has to happen. “Needs 8” means 8 more points to clear the line.</dd></div>
+      <div><dt>Current</dt><dd>Where the stat sits right now, such as 22 points toward a 29.5 line.</dd></div>
+      <div><dt>Game score</dt><dd>The score for that matchup. A dash means the game has not tipped.</dd></div>
+      <div><dt>Season mark</dt><dd>The player’s usual production, so you can see if the line is above or below it.</dd></div>
+      <div><dt>Record, home, road, last 10</dt><dd>How the picked team has been playing in those spots.</dd></div>
+      <div><dt>Injury note</dt><dd>Availability captured in this snapshot. Confirm it again before tip.</dd></div>
+      <div><dt>Correlated legs</dt><dd>Other legs on this ticket from the same game. They tend to move together.</dd></div>
+    </dl>
+  </section>
 
   <div class="board">
     <section class="panel only-a">
-      <div class="kicker">Tickets</div>
+      <div class="kicker">Step 1</div>
       <h2>Your parlays</h2>
+      <p class="hint">Tap a ticket to review its legs.</p>
       <div class="tickets" id="ticketListA"></div>
       <div class="radar" aria-hidden="true"></div>
     </section>
 
     <section class="panel only-a">
-      <div class="row"><div><div class="kicker">Selected ticket</div><h2 id="ticketNameA">Legs</h2></div><div class="money" id="ticketMoneyA"></div></div>
+      <div class="row"><div><div class="kicker">Step 2 · selected ticket</div><h2 id="ticketNameA">Legs</h2></div><div class="money" id="ticketMoneyA"></div></div>
+      <p class="hint">Tap a leg. The ring is progress. The gold text is what still needs to hit.</p>
       <div class="legs" id="legListA"></div>
     </section>
 
     <section class="panel only-a">
-      <div class="kicker">Everything for this leg</div>
+      <div class="kicker">Step 3 · everything for this leg</div>
       <h2 id="intelTitleA">Leg intel</h2>
+      <p class="hint">Check the score, season mark, record, injury note, and any legs from the same game.</p>
       <div class="intel" id="intelA"></div>
     </section>
 
     <section class="panel only-b">
-      <div class="kicker">Swipe or tap a slip</div>
+      <div class="kicker">Tap a slip, then a leg</div>
       <h2>Slip theater</h2>
+      <p class="hint">Each button is a ticket. The card lists every leg, the teams, and what still needs to hit.</p>
       <div class="deck" id="deckB"></div>
       <div class="stage">
         <div class="slipwrap">
@@ -229,8 +296,9 @@ body[data-concept=c] .only-a,body[data-concept=c] .only-b{display:none}
     </section>
 
     <section class="panel only-c">
-      <div class="kicker">Night map</div>
+      <div class="kicker">Tap a leg on the map</div>
       <h2 id="ticketNameC">Arena pulse</h2>
+      <p class="hint">Each node is one leg. The center counts how many legs have hit.</p>
       <div class="arena" id="arenaC">
         <svg class="beam" id="beamC"></svg>
         <div class="orbit" style="width:280px;height:280px"></div>
@@ -242,6 +310,7 @@ body[data-concept=c] .only-a,body[data-concept=c] .only-b{display:none}
     <section class="panel only-c">
       <div class="kicker">Ticket health</div>
       <h2>Open legs</h2>
+      <p class="hint">Pick a ticket, then open a leg to see what changed and what to watch next.</p>
       <div class="tickets" id="ticketListC"></div>
       <div class="legs" id="legListC" style="margin-top:10px"></div>
       <div class="intel" id="intelC" style="margin-top:10px"></div>
@@ -321,7 +390,8 @@ const TICKETS = [
 ];
 
 const state = {
-  concept:"a", ticket:TICKETS[0].id, leg:TICKETS[0].legs[1].id, sim:true, motion:true, flipped:false, zoom:null
+  concept:"a", ticket:TICKETS[0].id, leg:TICKETS[0].legs[1].id, sim:false, motion:true, flipped:false, zoom:null,
+  phase:"before", tour:{open:true, step:0}, keys:false
 };
 
 const $ = id => document.getElementById(id);
@@ -420,8 +490,8 @@ function intelHTML(l){
     <div class="need">${l.need}</div>
     <p style="margin:0;color:var(--mut)">${l.player} · ${l.line}</p>
     <div class="statgrid">
-      <div class="stat"><span class="kicker">Current</span><b>${current}</b></div>
-      <div class="stat"><span class="kicker">Game</span><b>${g.score}</b></div>
+      <div class="stat"><span class="kicker">Current stat</span><b>${current}</b></div>
+      <div class="stat"><span class="kicker">Game score</span><b>${g.score}</b></div>
       <div class="stat"><span class="kicker">Season mark</span><b>${l.avg}</b></div>
       <div class="stat"><span class="kicker">Team record</span><b>${team.rec || "—"}</b></div>
     </div>
@@ -520,7 +590,7 @@ function renderC(){
   const rect = arena.getBoundingClientRect();
   const cx = rect.width/2, cy = rect.height/2;
   const narrow = rect.width < 520;
-  const nodeW = narrow ? 102 : 136;
+  const nodeW = narrow ? 108 : 148;
   const coreR = narrow ? 46 : 75;
   arena.querySelectorAll(".node").forEach(n=>n.remove());
   const nodes = legs().map(l=>{
@@ -585,6 +655,85 @@ function renderC(){
   }
 }
 
+const TOUR = {
+  before: [
+    {title:"Pick a ticket", body:"Start with one parlay. Tap a ticket to review every leg on it, including the sport and both teams.", target:"tickets"},
+    {title:"Open a leg", body:"Tap a leg. The ring is progress. The gold line is what still has to happen before that leg can hit.", target:"legs"},
+    {title:"Read the numbers", body:"Current is where the stat sits now. The game score is the matchup. A dash means that game has not tipped.", target:"numbers"},
+    {title:"Check before tip", body:"Read the injury note, the team record, and any other legs from the same game. Those legs move together.", target:"checks"},
+    {title:"You are set", body:"When the games start, switch to During the game. The board will show what changed, what still needs to hit, and what to watch next.", target:"phase"}
+  ],
+  during: [
+    {title:"See what changed", body:"During the game, watch the live legs. On this sample board, Demo ticks moves those numbers so you can see an update.", target:"clock"},
+    {title:"See what still needs to hit", body:"Open legs that are not cashed yet. The gold need is the remaining job, such as Needs 8 or Protect a 10-point lead.", target:"legs"},
+    {title:"Know what to watch next", body:"Start with the live leg furthest from its line, then recheck that game’s injury note and any correlated legs.", target:"watch"}
+  ]
+};
+
+function openLegs(){
+  return legs().filter(l => l.status==="live" || l.status==="pending");
+}
+function watchLeg(){
+  const live = legs().filter(l => l.status==="live");
+  if(live.length) return live.slice().sort((a,b)=>pct(a)-pct(b))[0];
+  return legs().find(l => l.status==="pending") || null;
+}
+function tourSteps(){ return TOUR[state.phase]; }
+function tourTarget(kind){
+  const map = {
+    a: {tickets:"#ticketListA", legs:"#legListA", numbers:"#legListA .leg.on", checks:"#intelA", phase:"#phase", clock:"#now", watch:"#intelA"},
+    b: {tickets:"#deckB", legs:"#faceB", numbers:"#faceB .stamp.on", checks:"#intelB", phase:"#phase", clock:"#now", watch:"#intelB"},
+    c: {tickets:"#ticketListC", legs:"#arenaC", numbers:"#legListC .leg.on", checks:"#intelC", phase:"#phase", clock:"#now", watch:"#intelC"}
+  };
+  return document.querySelector(map[state.concept][kind]);
+}
+function paintTour(scroll){
+  const guide = $("guide");
+  guide.hidden = !state.tour.open;
+  $("keys").classList.toggle("open", state.keys);
+  $("keysBtn").setAttribute("aria-pressed", state.keys);
+  document.querySelectorAll("#phase [data-phase]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.phase===state.phase));
+  const notes = {a:"War Room keeps tickets, legs, and leg details side by side.", b:"Slip Theater puts each ticket on a card you can flip for the stake.", c:"Arena Pulse puts each leg on the map. Tap a node to open it."};
+  $("layoutNote").textContent = notes[state.concept];
+  const open = openLegs();
+  const next = watchLeg();
+  const t = ticket();
+  if(state.phase==="before"){
+    $("nowKicker").textContent = "Before the game";
+    $("nowTitle").textContent = "Get set before tip";
+    $("nowBody").innerHTML = `Review <b>${t.name}</b>. ${t.legs.length} legs. Check each line, the injury note, and the team record before the games start.`;
+  }else{
+    $("nowKicker").textContent = "During the game";
+    $("nowTitle").textContent = open.length ? `${open.length} leg${open.length===1?"":"s"} still open` : "Every leg on this ticket is settled";
+    $("nowBody").innerHTML = next
+      ? `Watch next: <b>${next.line}</b> · ${next.need}. ${gameOf(next).note}`
+      : `Nothing left to watch on <b>${t.name}</b>.`;
+  }
+  document.querySelectorAll(".tour-target").forEach(el=>el.classList.remove("tour-target"));
+  if(!state.tour.open) return;
+  const steps = tourSteps();
+  const step = steps[Math.min(state.tour.step, steps.length-1)];
+  state.tour.step = Math.min(state.tour.step, steps.length-1);
+  $("guideKicker").textContent = `Walkthrough · ${state.phase==="before"?"before the game":"during the game"} · ${state.tour.step+1} of ${steps.length}`;
+  $("guideTitle").textContent = step.title;
+  $("guideBody").textContent = step.body;
+  $("guideSteps").innerHTML = steps.map((_,i)=>`<span class="${i===state.tour.step?"on":""}"></span>`).join("");
+  $("guideBack").disabled = state.tour.step===0;
+  $("guideNext").textContent = state.tour.step===steps.length-1 ? (state.phase==="before" ? "Start during the game" : "Done") : "Next";
+  const target = tourTarget(step.target);
+  if(target){
+    target.classList.add("tour-target");
+    if(scroll) target.scrollIntoView({block:"center", behavior: state.motion ? "smooth" : "auto"});
+  }
+}
+function setPhase(phase){
+  state.phase = phase;
+  state.sim = phase==="during";
+  state.tour.step = 0;
+  if(phase==="during" && state.tour.open) state.tour.open = true;
+  draw();
+}
+
 function draw(){
   document.body.dataset.concept = state.concept;
   document.querySelectorAll("#concepts button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.concept===state.concept));
@@ -596,6 +745,7 @@ function draw(){
   if(state.concept==="a") renderA();
   if(state.concept==="b") renderB();
   if(state.concept==="c") renderC();
+  paintTour(false);
 }
 
 document.addEventListener("click", e=>{
@@ -612,6 +762,24 @@ $("slipB").addEventListener("click", e=>{
 });
 $("sim").onclick=()=>{ state.sim=!state.sim; draw(); };
 $("motion").onclick=()=>{ state.motion=!state.motion; document.body.classList.toggle("reduce", !state.motion); draw(); };
+$("phase").addEventListener("click", e=>{
+  const b=e.target.closest("[data-phase]");
+  if(b) setPhase(b.dataset.phase);
+});
+$("replay").onclick=()=>{ state.tour.open=true; state.tour.step=0; try{ sessionStorage.removeItem("gdh-tour"); }catch(e){} draw(); paintTour(true); };
+$("keysBtn").onclick=()=>{ state.keys=!state.keys; draw(); };
+$("guideSkip").onclick=()=>{ state.tour.open=false; draw(); };
+$("guideBack").onclick=()=>{ state.tour.step=Math.max(0, state.tour.step-1); paintTour(true); };
+$("guideNext").onclick=()=>{
+  const steps=tourSteps();
+  if(state.tour.step < steps.length-1){ state.tour.step++; paintTour(true); return; }
+  if(state.phase==="before"){ setPhase("during"); paintTour(true); return; }
+  state.tour.open=false; draw();
+};
+try{
+  if(sessionStorage.getItem("gdh-tour")==="skip") state.tour.open=false;
+}catch(e){}
+$("guideSkip").addEventListener("click", ()=>{ try{ sessionStorage.setItem("gdh-tour","skip"); }catch(e){} });
 
 function tick(){
   if(!state.sim) return;
