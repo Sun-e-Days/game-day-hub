@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Game day hub</title>
+<meta name="claude:search" content="A sports scoreboard snapshot of NBA and NHL games for December 29 and 30, 2026. Tap a game to compare records, home and road form and injury news, with links to roster photos.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--bg:#eef2f8;--card:#fff;--ink:#0d1b33;--mut:#5b6980;--hi:#1746d1;--sun:#ffcc33;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1226;--card:#15213d;--ink:#edf2ff;--mut:#9fadc8;--hi:#6f93ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0a1226;--card:#15213d;--ink:#edf2ff;--mut:#9fadc8;--hi:#6f93ff;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:16px}h1,h2{font-family:'Barlow Condensed',Impact,sans-serif;margin:0}h1{font-size:2.6rem}
+p{margin:6px 0;color:var(--mut)}nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button,.btn{font:600 1rem Barlow,sans-serif;border:2px solid transparent;border-radius:12px;background:var(--card);color:var(--ink);padding:10px 16px;cursor:pointer;text-decoration:none}
+button[aria-pressed=true]{background:var(--sun);color:#0d1b33}button:focus-visible,.btn:focus-visible{border-color:var(--hi)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.g{text-align:left;padding:14px}.g:hover{border-color:var(--hi)}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}.row b:last-child{margin-left:auto;font-size:1.3rem}
+.c{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 .85rem 'Barlow Condensed',sans-serif;flex:none;border:2px solid #fff6}
+small{color:var(--mut)}
+dialog{width:min(540px,94vw);max-height:88vh;border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:18px}dialog::backdrop{background:#000a}
+.s{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:8px 0;border-bottom:1px solid #8883;text-align:center}.s b:first-child{text-align:left}.s b:last-child{text-align:right}.w{color:var(--hi);font-size:1.15rem}
+</style></head><body><main>
+<h1>🏟️ Game day hub</h1><p>Snapshot taken Tuesday night, Dec 29 (Mountain time). Scores don’t update on their own.</p>
+<nav id="days"></nav><nav id="sports"></nav><div id="list"></div></main><dialog id="d"></dialog>
+<script>
+// NBA: name,homeW,homeL,roadW,roadL,last10,color
+const B={MIA:['Heat',13,5,7,7,'6-4','#98002e'],DAL:['Mavericks',11,5,8,6,'7-3','#00538c'],SAS:['Spurs',13,4,15,2,'8-2','#222'],MEM:['Grizzlies',9,8,13,4,'6-4','#5d76a9'],MIL:['Bucks',4,13,1,15,'0-10','#00471b'],OKC:['Thunder',8,5,10,9,'7-3','#007ac1'],LAC:['Clippers',5,11,1,15,'1-9','#c8102e'],IND:['Pacers',7,8,8,10,'6-4','#002d62'],ORL:['Magic',5,9,12,6,'6-4','#0077c0'],CHA:['Hornets',9,9,5,9,'9-1','#1d1160'],CHI:['Bulls',6,10,7,9,'5-5','#ce1141'],ATL:['Hawks',9,7,10,6,'5-5','#e03a3e'],PHI:['76ers',11,6,10,5,'4-6','#006bb6'],SAC:['Kings',2,15,2,11,'2-8','#5a2d81'],BKN:['Nets',5,11,7,9,'5-5','#222'],POR:['Trail Blazers',7,6,10,9,'2-8','#e03a3e'],HOU:['Rockets',14,3,8,6,'6-4','#ba0c2f'],LAL:['Lakers',11,5,13,3,'7-3','#552583'],NOP:['Pelicans',4,15,4,11,'1-9','#0c2340'],DET:['Pistons',8,7,11,6,'5-5','#1d42ba'],WAS:['Wizards',7,9,5,12,'4-6','#002b5c'],TOR:['Raptors',8,8,5,11,'4-6','#ce1141'],BOS:['Celtics',14,2,10,6,'10-0','#007a33'],NYK:['Knicks',8,8,8,8,'4-6','#006bb6'],UTA:['Jazz',3,13,6,11,'4-6','#3e2680'],PHX:['Suns',8,9,8,7,'6-4','#1d1160'],GSW:['Warriors',11,4,5,13,'3-7','#1d428a']};
+// NHL: name,W,L,OTL,points,color
+const H={CBJ:['Blue Jackets',19,18,2,40,'#002654'],MTL:['Canadiens',20,13,8,48,'#af1e2d'],DET:['Red Wings',15,20,5,35,'#ce1126'],NYR:['Rangers',21,16,3,45,'#0038a8'],DAL:['Stars',22,13,3,47,'#006847'],OTT:['Senators',24,11,5,53,'#c8102e'],CAR:['Hurricanes',30,6,3,63,'#cc0000'],PIT:['Penguins',15,21,3,33,'#222'],NSH:['Predators',21,10,9,51,'#041e42'],TB:['Lightning',20,14,6,46,'#002868'],VGK:['Golden Knights',20,9,11,51,'#8a7349'],CHI:['Blackhawks',14,21,2,30,'#cf0a2c'],SJ:['Sharks',21,18,3,45,'#006d75'],CGY:['Flames',15,20,4,34,'#c8102e'],STL:['Blues',21,15,4,46,'#002f87'],COL:['Avalanche',22,10,5,49,'#6f263d'],NJ:['Devils',27,13,0,54,'#ce1126'],UTA:['Mammoth',20,15,5,45,'#2a6f97'],PHI:['Flyers',15,18,7,37,'#d24303'],SEA:['Kraken',15,14,7,37,'#001628'],TOR:['Maple Leafs',12,21,7,31,'#00205b'],ANA:['Ducks',19,18,3,41,'#b5470b'],WSH:['Capitals',21,15,0,42,'#c8102e'],NYI:['Islanders',19,13,7,45,'#00539b'],BUF:['Sabres',20,14,5,45,'#003087'],FLA:['Panthers',23,11,5,51,'#041e42'],EDM:['Oilers',28,9,4,60,'#d14520'],BOS:['Bruins',21,17,1,43,'#222'],SEA:['Kraken',15,14,7,37,'#001628'],VAN:['Canucks',8,31,2,18,'#00205b'],LA:['Kings',17,17,3,37,'#222']};
+const N={SAS:'San Antonio: Wembanyama was questionable (ankles); reported back for this game.',LAL:'Lakers: Dončić cleared to play. LeBron James was listed questionable.',PHI:'76ers: Joel Embiid was listed questionable Tuesday.',IND:'Pacers: Haliburton out. Siakam was questionable (personal).',ORL:'Magic: Banchero and Franz Wagner out.',ATL:'Hawks: Jalen Johnson listed out.',CHI:'Bulls: Claxton was questionable (foot).',LAC:'Clippers: Garland was questionable (ankle).',POR:'Trail Blazers: Clingan was questionable (ankle).'};
+const N2={TOR:'Raptors: Scottie Barnes out (knee).',DET:'Pistons: Cade Cunningham and John Collins listed out.',NOP:'Pelicans: Saddiq Bey questionable (illness).'};
+// day,sport,away,home,status,score or home win %
+const G=`0 B IND LAC|0`;
+const g=(d,s,a,h,t,x)=>({d,s,a,h,t,x});
+const list=[g(0,'B','LAC','IND','Final','118-120'),g(0,'B','ORL','CHA','Final','79-102'),g(0,'B','CHI','ATL','Final','111-112'),g(0,'B','MIA','DAL','Live','77-92'),g(0,'B','SAS','MEM','Live','106-81'),g(0,'B','MIL','OKC','Live','93-103'),g(0,'B','PHI','SAC','8:00 PM',19.5),g(0,'B','BKN','POR','8:00 PM',76.8),g(0,'B','HOU','LAL','8:30 PM',49.5),
+...'CBJ MTL 4-3,DET NYR 4-5,DAL OTT 2-5,CAR PIT 7-4'.split(',').map(v=>{const[a,h,x]=v.split(' ');return g(0,'H',a,h,'Final',x)}),
+...'NSH TB 5-4,VGK CHI 2-2,SJ CGY 1-5,STL COL 1-2,NJ UTA 1-1,PHI SEA 0-0,TOR ANA 0-0'.split(',').map(v=>{const[a,h,x]=v.split(' ');return g(0,'H',a,h,'Live',x)}),
+g(1,'B','NOP','DET','5:00 PM',77.2),g(1,'B','WAS','TOR','5:30 PM',75.2),g(1,'B','BOS','CHI','6:00 PM',16.2),g(1,'B','NYK','UTA','7:00 PM',36.9),g(1,'B','PHI','PHX','7:00 PM'),g(1,'B','HOU','GSW','8:00 PM'),
+g(1,'H','WSH','NYI','2:00 PM',44.2),g(1,'H','BUF','FLA','5:00 PM',60.7),g(1,'H','EDM','BOS','5:30 PM',45.8),g(1,'H','SEA','VAN','7:30 PM',49.5),g(1,'H','TOR','LA','8:00 PM',61.8)];
+// points scored, points allowed per game (VSiN)
+const PS={BOS:[114.2,103.8],PHI:[111,112.2],NYK:[108.8,106.8],TOR:[110.3,111.3],BKN:[109.8,114.1],DET:[111.2,107.9],CHI:[115.4,118.5],IND:[113.7,113.3],MIL:[108.7,119.7],MIA:[117.6,117.6],ATL:[113.4,112.1],ORL:[108.2,107.7],CHA:[105.7,108.1],WAS:[109.2,115.2],OKC:[113.4,110.4],POR:[112.4,110.6],UTA:[111.8,117.3],LAL:[116.5,112.4],PHX:[111.9,113.5],GSW:[112.6,113.4],LAC:[108.7,116.2],SAC:[107.1,118.8],SAS:[114.5,104.6],HOU:[117.7,109.4],MEM:[115.2,108.5],DAL:[114.4,111.8],NOP:[111.8,118.1]};
+const PB={LAL:['Luka Dončić: 36.0 points'],SAS:['Victor Wembanyama: 31.9 points, 12.7 rebounds'],OKC:['Shai Gilgeous-Alexander: 30.7 points'],BOS:['Jayson Tatum: 27.8 points'],DAL:['Cooper Flagg: 27.6 points'],MIA:['Giannis Antetokounmpo: 27.2 points, 12.3 rebounds'],PHX:['Devin Booker: 26.5 points'],NYK:['Karl-Anthony Towns: 13.4 rebounds','Jalen Brunson: 25.5 points'],SAC:['Domantas Sabonis: 12.7 rebounds'],POR:['Donovan Clingan: 10.8 rebounds'],CHI:['Josh Giddey: 9.4 assists'],WAS:['Trae Young: 8.9 assists','Anthony Davis: 11.3 rebounds'],HOU:['Alperen Sengun: 7.4 assists']};
+const PH={EDM:['Connor McDavid: 26 goals, 56 assists, 82 points','Leon Draisaitl: 32 goals, 68 points'],SJ:['Macklin Celebrini: 54 points'],NJ:['Jack Hughes: 51 points'],CAR:['Sebastian Aho: 48 points'],DAL:['Jason Robertson: 45 points'],ANA:['Cutter Gauthier: 31 goals, 45 points'],BUF:['Tage Thompson: 23 goals, 44 points'],FLA:['Matthew Tkachuk: 44 points'],VGK:['Mitch Marner: 44 points','Jack Eichel: 44 points'],OTT:['Tim Stützle: 43 points'],COL:['Artturi Lehkonen: 21 goals'],STL:['Jimmy Snuggerud: 21 goals']};
+let day=0,sport='B';const $=i=>document.getElementById(i),T=m=>m.s=='B'?B:H,col=t=>t[t.length-1];
+const crest=(s,c)=>`<span class="c" style="background:${col((s=='B'?B:H)[c])}">${c}</span>`;
+const pc=(w,l)=>w/(w+l),note=(m,c)=>m.s=='B'?(m.d?N2:N)[c]:null;
+function tabs(el,items,cur,set){el.innerHTML='';items.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',v===cur);b.onclick=()=>{set(v);draw()};el.append(b)})}
+function draw(){tabs($('days'),[[0,'🌙 Tue Dec 29'],[1,'📅 Wed Dec 30']],day,v=>day=v);tabs($('sports'),[['B','🏀 NBA'],['H','🏒 NHL']],sport,v=>sport=v);
+$('list').innerHTML='';list.filter(m=>m.d==day&&m.s==sport).forEach(m=>{const sc=typeof m.x=='string'?m.x.split('-'):['',''],b=document.createElement('button');b.className='g';
+b.innerHTML=`<small>${m.t=='Live'?'🔴 In progress at snapshot':m.t=='Final'?'✅ Final':'🕒 '+m.t}${note(m,m.a)||note(m,m.h)?' 🚑':''}</small>`+[m.a,m.h].map((c,i)=>`<div class="row">${crest(m.s,c)}<b>${T(m)[c][0]}</b><b>${sc[i]}</b></div>`).join('');b.onclick=()=>open_(m);$('list').append(b)})}
+function open_(m){const a=T(m)[m.a],h=T(m)[m.h],rows=[];const r=(l,x,y,i,j)=>rows.push(`<div class="s"><b class="${i>j?'w':''}">${x}</b><small>${l}</small><b class="${j>i?'w':''}">${y}</b></div>`);
+if(m.s=='B'){const rec=t=>[t[1]+t[3],t[2]+t[4]],A=rec(a),Z=rec(h);r('📊 Record',A.join('-'),Z.join('-'),pc(...A),pc(...Z));r('🏠 Home',a[1]+'-'+a[2],h[1]+'-'+h[2],pc(a[1],a[2]),pc(h[1],h[2]));r('✈️ Road',a[3]+'-'+a[4],h[3]+'-'+h[4],pc(a[3],a[4]),pc(h[3],h[4]));r('🔥 Last 10',a[5],h[5],parseInt(a[5]),parseInt(h[5]));const p=PS[m.a],q=PS[m.h];r('🎯 Points per game',p[0],q[0],p[0],q[0]);r('🛡️ Points allowed',p[1],q[1],q[1],p[1])}
+else{r('📊 W-L-OTL',a.slice(1,4).join('-'),h.slice(1,4).join('-'),0,0);r('⭐ Points',a[4],h[4],a[4],h[4])}
+if(typeof m.x=='number')r('🔮 Win chance (data feed)',(100-m.x).toFixed(1)+'%',m.x+'%',100-m.x,m.x);
+let edge='';if(m.s=='B'){const x=pc(a[3],a[4]),y=pc(h[1],h[2]);edge=`<p>🏟️ In this building setup, the edge goes to the <b>${y>=x?h[0]:a[0]}</b>: ${h[0]} win ${Math.round(y*100)}% at home, ${a[0]} win ${Math.round(x*100)}% on the road.</p>`}
+const slug={GSW:'gs',NYK:'ny',SAS:'sa',NOP:'no',WAS:'wsh',UTA:'utah'};
+const news=[m.a,m.h].map(c=>note(m,c)).filter(Boolean).map(t=>`<p>🚑 ${t}</p>`).join('')||`<p>🚑 ${m.s=='B'?'No late news captured here. Check the official report before tip-off.':'NHL scratches aren’t included. Check the team’s lineup news.'}</p>`;
+$('d').innerHTML=`<h2>${a[0]} at ${h[0]}</h2><div class="s">${crest(m.s,m.a)}<span></span><span style="justify-self:end">${crest(m.s,m.h)}</span></div>${rows.join('')}${edge}<h2>⭐ Players to watch</h2>${[m.a,m.h].map(c=>`<p><b>${T(m)[c][0]}:</b> ${((m.s=='B'?PB:PH)[c]||['no player stats captured']).join('; ')}</p>`).join('')}<small>Season stats as of late December. NBA rebounding and scoring are per game; NHL figures are season totals.</small>${news}<nav>${[m.a,m.h].map((c,i)=>`<a class="btn" target="_blank" rel="noopener" href="https://www.espn.com/${m.s=='B'?'nba':'nhl'}/team/roster/_/name/${(slug[c]||c).toLowerCase()}">📸 ${[a,h][i][0]} players</a>`).join('')}<button id="x">✖ Close</button></nav>`;
+$('x').onclick=()=>$('d').close();$('d').showModal()}
+draw();
+</script></body></html>
